@@ -85,7 +85,7 @@ Reruns preserve existing Docker volumes and certificates, and back up the Wazuh 
 | UDP/TCP 514 | Loopback | Plain syslog, additionally scoped by allowed sender network |
 | PostgreSQL / RabbitMQ | Private Docker network | No published host ports |
 
-The scripts do not change your cloud firewall or UFW rules. Explicitly allow only the intended management and telemetry sources. Plain syslog belongs on a trusted network or protected transport; the suite does not open a pretend TLS listener on 6514.
+The scripts do not change your cloud firewall or UFW rules. Explicitly allow only the intended management and telemetry sources. Plain syslog belongs on a trusted network or protected transport; the suite does not configure a TLS listener on port 6514.
 
 With `IRIS_TLS_MODE=self-signed`, provisioning generates a SAN certificate and adds it to the host trust store. Requests uses the system CA bundle. With `IRIS_TLS_MODE=provided`, put a valid `iris.crt` and unencrypted `iris.key` in `/opt/blusoc/iris/certificates/web_certificates/` before step 3. Install your private CA chain in the host trust store if needed.
 

@@ -1,14 +1,12 @@
 # BLUSOC
 
-**Security operations, made visible.**
-
 An open-source collection of detection rules, Python integrations, deployment tooling, and interactive demos that explain how security alerts become useful signals.
 
 [Explore the code](https://github.com/venkatvellapalem/BLUSOC) · [Architecture](docs/architecture.md) · [Deploy the SOC stack](deployment/README.md) · [Contribute](CONTRIBUTING.md)
 
 ![BLUSOC interactive showcase](docs/assets/overview.jpg)
 
-## What’s inside
+## Components
 
 | Component | What you can do |
 | --- | --- |
@@ -69,7 +67,7 @@ This runs linting, TypeScript, dataset consistency checks, rule scenarios, integ
 
 Rule scenarios model matching behavior; they do not replace testing with `wazuh-logtest` on your target manager. Provisioning also runs the actual `wazuh-analysisd -t` check. See [validation scope](docs/architecture.md#validation-boundaries).
 
-## Find your way around
+## Repository structure
 
 ```text
 data/                    Sanitized source datasets
