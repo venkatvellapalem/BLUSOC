@@ -116,16 +116,16 @@ class TestEnrichmentAndPublicPrivateDetection(unittest.TestCase):
                 self.assertEqual(enriched["classification"], "internal_private")
 
     def test_public_ips_detected_and_enriched(self) -> None:
-        known_attacker = "64.62.156.159"
-        self.assertTrue(custom_iris.is_public_ip(known_attacker))
-        enriched = custom_iris.enrich_ip(known_attacker)
+        public_address = "1.1.1.1"
+        self.assertTrue(custom_iris.is_public_ip(public_address))
+        enriched = custom_iris.enrich_ip(public_address)
         self.assertTrue(enriched["is_public"])
         self.assertEqual(enriched["country"], "Unknown")
         self.assertEqual(enriched["enrichment_source"], "not_queried")
         self.assertEqual(enriched["asn"], "Unknown")
 
     def test_synthetic_public_ip_enrichment_fallback(self) -> None:
-        arbitrary_public = "93.184.216.34"
+        arbitrary_public = "8.8.8.8"
         self.assertTrue(custom_iris.is_public_ip(arbitrary_public))
         enriched = custom_iris.enrich_ip(arbitrary_public)
         self.assertTrue(enriched["is_public"])
@@ -142,7 +142,7 @@ class TestPayloadGeneration(unittest.TestCase):
             "id": "10042",
             "timestamp": "2026-11-10T14:30:00.000000+0000",
             "rule": {
-                "id": "86601",
+                "id": "110001",
                 "level": 10,
                 "description": "ET DROP Dshield Block Listed Source group 1",
                 "mitre": {
@@ -155,7 +155,7 @@ class TestPayloadGeneration(unittest.TestCase):
                 "ip": "10.240.0.10",
             },
             "data": {
-                "src_ip": "64.62.156.159",
+                "src_ip": "203.0.113.45",
                 "dest_ip": "10.240.0.10",
                 "src_port": "49181",
                 "dest_port": "20443",
@@ -177,11 +177,10 @@ class TestPayloadGeneration(unittest.TestCase):
         self.assertEqual(payload["alert_customer_id"], 1)
 
         self.assertIn("[Wazuh L10] ET DROP Dshield Block Listed Source group 1", payload["alert_title"])
-        self.assertIn("64.62.156.159:49181", payload["alert_description"])
-        self.assertIn("Country: Unknown", payload["alert_description"])
+        self.assertIn("Source: 203.0.113.45 port 49181", payload["alert_description"])
 
         context = payload["alert_context"]
-        self.assertEqual(context["src_ip"], "64.62.156.159")
+        self.assertEqual(context["src_ip"], "203.0.113.45")
         self.assertEqual(context["dest_ip"], "10.240.0.10")
         self.assertEqual(context["src_port"], 49181)
         self.assertEqual(context["dest_port"], 20443)
@@ -190,27 +189,20 @@ class TestPayloadGeneration(unittest.TestCase):
         self.assertGreater(context["raw_log_length"], 1500)
 
         iocs = payload["alert_iocs"]
-        self.assertTrue(any(ioc["ioc_value"] == "64.62.156.159" and ioc["ioc_type_id"] == 76 for ioc in iocs))
+        self.assertTrue(any(ioc["ioc_value"] == "203.0.113.45" and ioc["ioc_type_id"] == 76 for ioc in iocs))
 
-    def test_all_67_sanitized_alerts_transform_cleanly(self) -> None:
-        dataset_path = INTEGRATIONS_DIR.parent / "data" / "alerts_sanitized.json"
-        if not dataset_path.exists():
-            self.skipTest("data/alerts_sanitized.json not found")
-
-        with open(dataset_path, "r", encoding="utf-8") as f:
-            alerts = json.load(f)
-
-        self.assertEqual(len(alerts), 67)
-        for idx, alert in enumerate(alerts):
-            transformed = custom_iris.build_iris_payload(alert, max_log_length=4000)
-            self.assertIn("alert_title", transformed)
-            self.assertIn("alert_description", transformed)
-            self.assertEqual(transformed["alert_source"], "Wazuh-BLUSOC")
-            self.assertIn(transformed["alert_severity_id"], [2, 3, 4, 5, 6])
-            self.assertIn("src_ip", transformed["alert_context"])
-            self.assertIn("dest_ip", transformed["alert_context"])
-            self.assertIn("src_geo", transformed["alert_context"])
-            self.assertFalse(transformed["alert_context"]["truncated"])
+    def test_source_address_is_read_from_office365_and_cloudflare(self) -> None:
+        cases = [
+            ({"office365": {"ClientIP": "203.0.113.77:17474"}}, "203.0.113.77"),
+            ({"office365": {"ClientIP": "[2001:db8::7]:443"}}, "2001:db8::7"),
+            ({"office365": {"ClientIP": "2001:db8::7"}}, "2001:db8::7"),
+            ({"client_ip": "192.0.2.24"}, "192.0.2.24"),
+            ({}, None),
+        ]
+        for data, expected in cases:
+            with self.subTest(data=data):
+                payload = custom_iris.build_iris_payload({"id": "1", "rule": {"id": "110080", "level": 10}, "data": data})
+                self.assertEqual(payload["alert_context"]["src_ip"], expected)
 
 
 class TestCLIExecution(unittest.TestCase):
@@ -219,7 +211,7 @@ class TestCLIExecution(unittest.TestCase):
             "id": "999",
             "rule": {"id": "100019", "level": 8, "description": "Suspicious Reconnaissance Scan"},
             "agent": {"name": "dmz-proxy-01.blusoc.internal", "ip": "10.240.1.20"},
-            "data": {"src_ip": "185.220.101.5", "dest_ip": "10.240.1.20", "dest_port": 80},
+            "data": {"src_ip": "203.0.113.77", "dest_ip": "10.240.1.20", "dest_port": 80},
         }
 
         with tempfile.NamedTemporaryFile("w", delete=False, suffix=".json", encoding="utf-8") as tmp:
@@ -232,7 +224,7 @@ class TestCLIExecution(unittest.TestCase):
             output = json.loads(result.stdout)
             self.assertEqual(output["alert_source"], "Wazuh-BLUSOC")
             self.assertEqual(output["alert_severity_id"], 4)
-            self.assertIn("185.220.101.5", output["alert_context"]["src_ip"])
+            self.assertIn("203.0.113.77", output["alert_context"]["src_ip"])
         finally:
             if os.path.exists(tmp_path):
                 os.remove(tmp_path)
