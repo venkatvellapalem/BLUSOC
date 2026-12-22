@@ -7,11 +7,16 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCUMENTS = [
-    "README.md", "CONTRIBUTING.md", "SECURITY.md", "HANDOFF.md",
+    "README.md", "CONTRIBUTING.md", "SECURITY.md",
     "deployment/README.md", "docs/architecture.md", "docs/web-deployment.md",
     "docs/incident_response_playbook.md",
-    "integrations/README.md",
+    "integrations/README.md", "detection-engineering/docs/alert_fatigue_study.md",
 ]
+RULE_IDS = {
+    rule_id
+    for path in (ROOT / "detection-engineering/wazuh/rules").glob("*.xml")
+    for rule_id in re.findall(r'<rule id="(\d+)"', path.read_text(encoding="utf-8"))
+}
 
 
 def slug(text):
@@ -39,6 +44,11 @@ def check_document(name):
     if not any(line.startswith("# ") for _, line in prose):
         errors.append(f"{name}: missing document title")
     for number, line in prose:
+        # Custom Wazuh rule IDs in this repository start at 100000.
+        errors.extend(
+            f"{name}:{number}: rule {rule_id} is not shipped"
+            for rule_id in re.findall(r"(?<![\d,.])1[01]\d{4}(?![\d,.]\d)", line) if rule_id not in RULE_IDS
+        )
         for target in re.findall(r"\[[^\]]*\]\(([^)]+)\)", line):
             parsed = urlsplit(target.strip("<>"))
             if parsed.scheme or parsed.netloc:
@@ -58,7 +68,7 @@ def main():
     if errors:
         print("\n".join(errors), file=sys.stderr)
         return 1
-    print(f"Checked {len(DOCUMENTS)} maintained documents: local links, anchors, titles, and code fences.")
+    print(f"Checked {len(DOCUMENTS)} maintained documents: local links, anchors, titles, code fences, and rule IDs.")
     return 0
 
 
