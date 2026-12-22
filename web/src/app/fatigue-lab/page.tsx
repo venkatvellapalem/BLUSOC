@@ -29,7 +29,7 @@ export default function FatigueLabPage() {
   );
   const impact = calculateFatigueImpact(suppressedVolume);
   return (
-    <div className="min-h-screen bg-brand-canvas pb-16">
+    <div className="min-h-screen pb-16">
       <div className="site-container space-y-8">
         <PageIntro
           title="How much noise can a rule remove?"

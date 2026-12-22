@@ -44,10 +44,10 @@ export const SUPPRESSION_RULES: SuppressionRule[] = [
       "The rule needs the vendor, a missing hostname, and a heartbeat event name together. A detection with a missing hostname still raises an alert.",
     tags: ["crowdstrike", "noise_suppression", "parent_rule", "endpoint"],
     color: {
-      bg: "bg-indigo-50/50",
-      border: "border-indigo-200",
-      text: "text-indigo-900",
-      pill: "bg-indigo-100 text-indigo-800 border-indigo-200",
+      bg: "bg-indigo-400/10",
+      border: "border-indigo-400/30",
+      text: "text-indigo-300",
+      pill: "bg-indigo-400/10 text-indigo-300 border-indigo-400/30",
       bar: "bg-indigo-500",
     },
   },
@@ -67,10 +67,10 @@ export const SUPPRESSION_RULES: SuppressionRule[] = [
       "These notices usually come from how the sensor captures traffic, not from an attack. Confirm that on your own sensor first.",
     tags: ["suricata", "noise_suppression", "link_layer", "dpi"],
     color: {
-      bg: "bg-violet-50/50",
-      border: "border-violet-200",
-      text: "text-violet-900",
-      pill: "bg-violet-100 text-violet-800 border-violet-200",
+      bg: "bg-violet-400/10",
+      border: "border-violet-400/30",
+      text: "text-violet-300",
+      pill: "bg-violet-400/10 text-violet-300 border-violet-400/30",
       bar: "bg-violet-500",
     },
   },
@@ -89,10 +89,10 @@ export const SUPPRESSION_RULES: SuppressionRule[] = [
       "Failed sign-ins and mailbox changes from the same proxies still raise alerts. The two addresses are placeholders; replace them with your own.",
     tags: ["office365", "proxy_tuning", "suppression", "identity"],
     color: {
-      bg: "bg-sky-50/50",
-      border: "border-sky-200",
-      text: "text-sky-900",
-      pill: "bg-sky-100 text-sky-800 border-sky-200",
+      bg: "bg-sky-400/10",
+      border: "border-sky-400/30",
+      text: "text-sky-300",
+      pill: "bg-sky-400/10 text-sky-300 border-sky-400/30",
       bar: "bg-sky-500",
     },
   },
@@ -111,10 +111,10 @@ export const SUPPRESSION_RULES: SuppressionRule[] = [
       "Anyone can fake a user agent, so a request that Cloudflare blocked is never dropped by this rule.",
     tags: ["cloudflare", "noise_suppression", "synthetic_monitoring", "waf"],
     color: {
-      bg: "bg-amber-50/50",
-      border: "border-amber-200",
-      text: "text-amber-900",
-      pill: "bg-amber-100 text-amber-800 border-amber-200",
+      bg: "bg-amber-400/10",
+      border: "border-amber-400/30",
+      text: "text-amber-300",
+      pill: "bg-amber-400/10 text-amber-300 border-amber-400/30",
       bar: "bg-amber-500",
     },
   },
@@ -171,7 +171,7 @@ export function RuleOptimizerMatrix({
   return (
     <div className="space-y-6">
       {copyError && (
-        <p role="status" className="text-sm text-rose-700">
+        <p role="status" className="text-sm text-rose-300">
           Copy unavailable. Select the rule text to copy it manually.
         </p>
       )}
@@ -179,7 +179,7 @@ export function RuleOptimizerMatrix({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 text-blue-600 border border-blue-200">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-400/10 text-blue-300 border border-blue-400/30">
               <Sliders className="h-4 w-4" />
             </span>
             <h3 className="text-lg font-bold text-brand-text-primary tracking-tight">
@@ -196,14 +196,14 @@ export function RuleOptimizerMatrix({
           <button
             type="button"
             onClick={onEnableAll}
-            className="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 transition-colors"
+            className="rounded-lg border border-emerald-400/30 bg-emerald-400/10 px-3 py-1.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-400/20 transition-colors"
           >
             All on
           </button>
           <button
             type="button"
             onClick={onDisableAll}
-            className="rounded-lg border border-rose-300 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-800 hover:bg-rose-100 transition-colors"
+            className="rounded-lg border border-rose-400/30 bg-rose-400/10 px-3 py-1.5 text-xs font-semibold text-rose-300 hover:bg-rose-400/20 transition-colors"
           >
             All off
           </button>
@@ -238,7 +238,7 @@ export function RuleOptimizerMatrix({
               <span className="block text-xs text-brand-text-muted font-mono uppercase">
                 Known noise filtered
               </span>
-              <span className="font-mono text-xs font-bold text-emerald-700">
+              <span className="font-mono text-xs font-bold text-emerald-300">
                 {noiseReductionPercent}%
               </span>
             </div>
@@ -247,7 +247,7 @@ export function RuleOptimizerMatrix({
 
         {/* Proportional Bar */}
         <div className="space-y-2">
-          <div className="h-6 w-full rounded-lg overflow-hidden flex bg-slate-100 border border-brand-border p-0.5 gap-0.5">
+          <div className="h-6 w-full rounded-lg overflow-hidden flex bg-white/5 border border-brand-border p-0.5 gap-0.5">
             {/* Active Rules Segments */}
             {SUPPRESSION_RULES.map((rule) => {
               const isActive = activeRules[rule.id];
@@ -289,7 +289,7 @@ export function RuleOptimizerMatrix({
                 <div key={rule.id} className="flex items-center gap-1.5">
                   <span
                     className={`h-2.5 w-2.5 rounded-sm ${
-                      isActive ? rule.color.bar : "bg-slate-300 opacity-60"
+                      isActive ? rule.color.bar : "bg-slate-600 opacity-60"
                     }`}
                   />
                   <span
@@ -308,7 +308,7 @@ export function RuleOptimizerMatrix({
             {remainingNoise > 0 && (
               <div className="flex items-center gap-1.5">
                 <span className="h-2.5 w-2.5 rounded-sm bg-rose-400" />
-                <span className="text-rose-700 font-medium">
+                <span className="text-rose-300 font-medium">
                   Noise left ({remainingNoise.toLocaleString()})
                 </span>
               </div>
@@ -316,7 +316,7 @@ export function RuleOptimizerMatrix({
 
             <div className="flex items-center gap-1.5 ml-auto">
               <span className="h-2.5 w-2.5 rounded-sm bg-emerald-600" />
-              <span className="text-emerald-800 font-bold">
+              <span className="text-emerald-300 font-bold">
                 Alerts for review ({actionableBase})
               </span>
             </div>
@@ -337,7 +337,7 @@ export function RuleOptimizerMatrix({
               className={`rounded-xl border transition-all duration-200 bg-brand-surface ${
                 isActive
                   ? "border-brand-border shadow-card"
-                  : "border-slate-200/80 bg-slate-50/50 opacity-80"
+                  : "border-white/10 bg-white/5 opacity-80"
               }`}
             >
               {/* Card Header & Switch */}
@@ -351,7 +351,7 @@ export function RuleOptimizerMatrix({
                       aria-checked={isActive}
                       onClick={() => onToggleRule(rule.id)}
                       className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 ${
-                        isActive ? "bg-emerald-600" : "bg-slate-300"
+                        isActive ? "bg-emerald-600" : "bg-slate-600"
                       }`}
                     >
                       <span className="sr-only">Toggle {rule.name}</span>
@@ -375,7 +375,7 @@ export function RuleOptimizerMatrix({
                       >
                         {rule.component}
                       </span>
-                      <span className="rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 font-mono text-xs text-slate-700">
+                      <span className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 font-mono text-xs text-slate-300">
                         Level {rule.level}
                       </span>
                       <span className="text-xs font-mono text-brand-text-muted">
@@ -400,7 +400,7 @@ export function RuleOptimizerMatrix({
                     <div className="flex items-baseline gap-1.5 md:justify-end">
                       <span
                         className={`font-mono text-base font-extrabold ${
-                          isActive ? "text-emerald-700" : "text-slate-400 line-through"
+                          isActive ? "text-emerald-300" : "text-slate-400 line-through"
                         }`}
                       >
                         -{rule.eventsPerDay.toLocaleString()}
@@ -414,9 +414,9 @@ export function RuleOptimizerMatrix({
                   <button
                     type="button"
                     onClick={() => setExpandedRuleId(isExpanded ? null : rule.id)}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-brand-border bg-white px-3 py-1.5 text-xs font-medium text-brand-text-secondary hover:text-brand-text-primary hover:bg-slate-50 transition-colors shadow-subtle"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-brand-border bg-brand-surface-2 px-3 py-1.5 text-xs font-medium text-brand-text-secondary hover:text-brand-text-primary hover:bg-white/5 transition-colors shadow-subtle"
                   >
-                    <FileCode className="h-3.5 w-3.5 text-blue-600" />
+                    <FileCode className="h-3.5 w-3.5 text-blue-300" />
                     <span>{isExpanded ? "Hide the rule" : "Show the rule"}</span>
                     {isExpanded ? (
                       <ChevronUp className="h-3.5 w-3.5 text-brand-text-muted" />
@@ -435,23 +435,23 @@ export function RuleOptimizerMatrix({
                     animate={{ opacity: 1, height: "auto" }}
                     exit={{ opacity: 0, height: 0 }}
                     transition={{ duration: 0.2 }}
-                    className="overflow-hidden border-t border-brand-border bg-slate-50/70 p-5 sm:p-6 space-y-4"
+                    className="overflow-hidden border-t border-brand-border bg-white/5 p-5 sm:p-6 space-y-4"
                   >
                     {/* Engineering Rationale Callout */}
-                    <div className="rounded-lg border border-blue-200 bg-blue-50/60 p-4 space-y-1.5">
+                    <div className="rounded-lg border border-blue-400/30 bg-blue-400/10 p-4 space-y-1.5">
                       <div className="flex items-center gap-2">
-                        <Info className="h-4 w-4 text-blue-700 shrink-0" />
-                        <span className="font-mono text-xs font-bold text-blue-900 uppercase tracking-wide">
+                        <Info className="h-4 w-4 text-blue-300 shrink-0" />
+                        <span className="font-mono text-xs font-bold text-blue-300 uppercase tracking-wide">
                           Why it is safe
                         </span>
                       </div>
-                      <p className="text-xs text-blue-950/85 leading-relaxed pl-6">
+                      <p className="text-xs text-blue-300 leading-relaxed pl-6">
                         {rule.rationale}
                       </p>
                     </div>
 
                     {/* Code Container */}
-                    <div className="rounded-lg border border-slate-300 bg-slate-900 text-slate-100 overflow-hidden shadow-card">
+                    <div className="rounded-lg border border-slate-700 bg-slate-900 text-slate-100 overflow-hidden shadow-card">
                       {/* Code Header Bar */}
                       <div className="flex items-center justify-between px-4 py-2 bg-slate-950/80 border-b border-slate-800">
                         <div className="flex items-center gap-2">
@@ -493,7 +493,7 @@ export function RuleOptimizerMatrix({
                       {rule.tags.map((tag) => (
                         <span
                           key={tag}
-                          className="rounded bg-white px-2 py-0.5 font-mono text-xs text-slate-700 border border-slate-200 shadow-subtle"
+                          className="rounded bg-brand-surface-2 px-2 py-0.5 font-mono text-xs text-slate-300 border border-white/10 shadow-subtle"
                         >
                           {tag}
                         </span>

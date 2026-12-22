@@ -105,10 +105,10 @@ export function NoiseStormSimulator({ suppressionRatio }: NoiseStormSimulatorPro
   }, [absorbed, passed]);
 
   return (
-    <div className="rounded-2xl border border-brand-border bg-white shadow-sm overflow-hidden">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-brand-border bg-gradient-to-r from-brand-canvas to-white px-5 sm:px-6 py-4">
+    <div className="rounded-2xl border border-brand-border bg-brand-surface shadow-sm overflow-hidden">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-brand-border bg-gradient-to-r from-brand-canvas to-brand-surface px-5 sm:px-6 py-4">
         <div className="flex items-center gap-3">
-          <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-200 shadow-subtle">
+          <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-400/10 text-indigo-300 border border-indigo-400/30 shadow-subtle">
             <Zap className="h-5 w-5" />
             <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-blue-500 animate-ping" />
           </div>
@@ -123,7 +123,7 @@ export function NoiseStormSimulator({ suppressionRatio }: NoiseStormSimulatorPro
         </div>
         <div className="flex items-center gap-2">
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${isFiltering ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-rose-200 bg-rose-50 text-rose-700"}`}
+            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${isFiltering ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-300" : "border-rose-400/30 bg-rose-400/10 text-rose-300"}`}
           >
             <span
               className={`h-1.5 w-1.5 rounded-full ${isFiltering ? "bg-emerald-500 animate-pulse" : "bg-rose-500"}`}
@@ -136,14 +136,14 @@ export function NoiseStormSimulator({ suppressionRatio }: NoiseStormSimulatorPro
               setDots([]);
               setPaused((value) => !value);
             }}
-            className="min-h-10 rounded-lg border border-brand-border bg-white px-3 text-xs font-semibold"
+            className="min-h-10 rounded-lg border border-brand-border bg-brand-surface-2 px-3 text-xs font-semibold"
           >
             {paused ? "Play simulation" : "Pause simulation"}
           </button>
           <button
             type="button"
             onClick={reset}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-brand-border bg-white px-2.5 py-1.5 text-xs font-semibold text-brand-text-secondary hover:bg-brand-muted transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-brand-border bg-brand-surface-2 px-2.5 py-1.5 text-xs font-semibold text-brand-text-secondary hover:bg-brand-muted transition-colors"
           >
             <RotateCcw className="h-3.5 w-3.5" /> Reset
           </button>
@@ -184,10 +184,10 @@ export function NoiseStormSimulator({ suppressionRatio }: NoiseStormSimulatorPro
 
           {/* zones */}
           <div className="absolute left-4 top-3 sm:left-6 sm:top-4 flex items-center gap-2 text-xs font-mono tracking-widest uppercase text-slate-400">
-            <Radio className="h-3.5 w-3.5 text-blue-400" /> Raw telemetry
+            <Radio className="h-3.5 w-3.5 text-blue-400" /> Incoming events
           </div>
           <div className="absolute right-4 top-3 sm:right-6 sm:top-4 flex items-center gap-2 text-xs font-mono tracking-widest uppercase text-slate-400">
-            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" /> Actionable egress
+            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" /> Alerts to review
           </div>
 
           {/* shield */}
@@ -219,7 +219,7 @@ export function NoiseStormSimulator({ suppressionRatio }: NoiseStormSimulatorPro
             >
               <Shield className="h-5 w-5" />
             </motion.div>
-            <span className="font-mono text-xs font-bold tracking-wider text-white/90">
+            <span className="text-center font-mono text-xs font-bold tracking-wider text-white/90">
               {isFiltering ? "LEVEL 0 SHIELD" : "UNFILTERED"}
             </span>
             <span className="font-mono text-xs text-slate-300/90">
@@ -328,23 +328,23 @@ function MetricCard({
   icon?: React.ReactNode;
 }) {
   const tones: Record<string, string> = {
-    emerald: "text-emerald-700 bg-emerald-50/40 border-emerald-100",
-    rose: "text-rose-700 bg-rose-50/40 border-rose-100",
-    blue: "text-blue-700 bg-blue-50/40 border-blue-100",
-    violet: "text-violet-700 bg-violet-50/40 border-violet-100",
+    emerald: "text-emerald-300 bg-emerald-400/10 border-emerald-400/30",
+    rose: "text-rose-300 bg-rose-400/10 border-rose-400/30",
+    blue: "text-blue-300 bg-blue-400/10 border-blue-400/30",
+    violet: "text-violet-300 bg-violet-400/10 border-violet-400/30",
   };
   return (
     <div className={`rounded-xl border p-3.5 ${tones[tone]}`}>
       <div className="flex items-center justify-between">
-        <span className="text-xs font-mono uppercase tracking-wider text-slate-600">
+        <span className="text-xs font-mono uppercase tracking-wider text-slate-300">
           {label}
         </span>
-        {icon && <span className="text-slate-500">{icon}</span>}
+        {icon && <span className="text-slate-400">{icon}</span>}
       </div>
-      <div className="mt-1 font-mono text-xl font-extrabold tracking-tight text-slate-900">
+      <div className="mt-1 font-mono text-xl font-extrabold tracking-tight text-slate-100">
         {value}
       </div>
-      <div className="mt-0.5 text-xs text-slate-600">{sub}</div>
+      <div className="mt-0.5 text-xs text-slate-300">{sub}</div>
     </div>
   );
 }

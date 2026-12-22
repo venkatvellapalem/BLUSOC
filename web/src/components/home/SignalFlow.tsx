@@ -9,7 +9,7 @@ const SCENARIOS = [
     label: "Blocklisted address",
     outcome: "Opens an alert in DFIR-IRIS",
     detail: "Suricata reports a known bad address. Rule 110001 sends it to an analyst.",
-    color: "#2463eb",
+    color: "#7aa8ff",
     icon: Check,
   },
   {
@@ -17,7 +17,7 @@ const SCENARIOS = [
     label: "Sensor heartbeat",
     outcome: "Filtered out by Wazuh",
     detail: "A sensor says it is still running. Rule 100010 drops it, so no one is interrupted.",
-    color: "#9c6513",
+    color: "#f5c56b",
     icon: Filter,
   },
 ] as const;
@@ -50,27 +50,27 @@ export function SignalFlow() {
         >
           <defs>
             <linearGradient id="signal-ribbon" x1="0" y1="0" x2="0" y2="1">
-              <stop stopColor="#c7d9ff" stopOpacity=".15" />
-              <stop offset="1" stopColor="#c7d9ff" stopOpacity=".65" />
+              <stop stopColor="#2f6df0" stopOpacity="0" />
+              <stop offset="1" stopColor="#2f6df0" stopOpacity=".35" />
             </linearGradient>
           </defs>
           <path
-            d="M82 66 C82 115 228 83 228 134 L292 134 C292 83 438 115 438 66Z"
+            d="M82 92 C82 122 228 100 228 137 L292 137 C292 100 438 122 438 92Z"
             fill="url(#signal-ribbon)"
           />
           {[82, 200, 320, 438].map((x, i) => (
             <g key={x}>
               <path
-                d={`M${x} 69 C${x} 110 260 88 260 138`}
+                d={`M${x} 92 C${x} 120 260 100 260 138`}
                 fill="none"
-                stroke="#b8cdef"
+                stroke="#34507f"
                 strokeWidth="1.5"
               />
               <circle r="3" fill={scenario.color} className="signal-packet">
                 <animateMotion
                   dur={`${2.4 + i * 0.2}s`}
                   repeatCount="indefinite"
-                  path={`M${x} 69 C${x} 110 260 88 260 138`}
+                  path={`M${x} 92 C${x} 120 260 100 260 138`}
                 />
               </circle>
             </g>
@@ -128,42 +128,43 @@ export function SignalFlow() {
           </text>
           <path
             d="M260 193 V223 Q260 235 244 235 H175 V253"
-            stroke={isNoise ? "#d5dfec" : scenario.color}
+            stroke={isNoise ? "#2b3a55" : scenario.color}
             strokeWidth="2"
             fill="none"
             className={isNoise ? "" : "signal-active-line"}
           />
           <path
             d="M333 165 H394 Q410 165 410 181 V207"
-            stroke={isNoise ? scenario.color : "#d6dfec"}
+            stroke={isNoise ? scenario.color : "#2b3a55"}
             strokeWidth="1.5"
             fill="none"
           />
-          <circle cx="410" cy="217" r="11" fill={isNoise ? "#fff1d8" : "#eef2f7"} />
-          <path d="M406 217 H414" stroke={isNoise ? scenario.color : "#7d8da3"} strokeWidth="2" />
+          <circle cx="410" cy="217" r="11" fill={isNoise ? "#33270f" : "#1b2840"} />
+          <path d="M406 217 H414" stroke={isNoise ? scenario.color : "#a3b2c9"} strokeWidth="2" />
           <text
             x="410"
             y="243"
             textAnchor="middle"
             fontSize="13"
-            fill={isNoise ? "#9c6513" : "#64748b"}
+            fill={isNoise ? "#f5c56b" : "#a3b2c9"}
           >
             Filtered out
           </text>
           <g opacity={isNoise ? 0.42 : 1}>
-            <rect x="97" y="254" width="154" height="57" rx="12" fill="white" stroke="#d8e2f1" />
-            <image href="/hawk.png" x="112" y="271" width="23" height="23" />
+            <rect x="97" y="254" width="154" height="57" rx="12" fill="#121d31" stroke="#34507f" />
+            <rect x="107" y="267" width="31" height="31" rx="8" fill="#f3f7ff" />
+            <image href="/hawk.png" x="110" y="270" width="25" height="25" />
             <text
               x="147"
               y="279"
-              fill="#18304d"
+              fill="#eef3fc"
               fontSize="14"
               className="diagram-main"
               fontWeight="700"
             >
               Adapter
             </text>
-            <text x="147" y="295" fill="#53637a" fontSize="12" className="diagram-detail">
+            <text x="147" y="295" fill="#a3b2c9" fontSize="12" className="diagram-detail">
               Sets severity
             </text>
             <path d="M251 282 H290" stroke={scenario.color} strokeWidth="2" />
@@ -173,21 +174,22 @@ export function SignalFlow() {
               strokeWidth="1.5"
               fill="none"
             />
-            <rect x="291" y="254" width="165" height="57" rx="12" fill="white" stroke="#d8e2f1" />
+            <rect x="291" y="254" width="165" height="57" rx="12" fill="#121d31" stroke="#34507f" />
+            <rect x="302" y="267" width="31" height="31" rx="8" fill="#f3f7ff" />
             <svg x="306" y="271" width="23" height="23" viewBox="0 20 225 225">
               <image href="/logos/dfir-iris.png" width="783" height="263" />
             </svg>
             <text
               x="341"
               y="279"
-              fill="#18304d"
+              fill="#eef3fc"
               fontSize="14"
               className="diagram-main"
               fontWeight="700"
             >
               DFIR-IRIS
             </text>
-            <text x="341" y="295" fill="#53637a" fontSize="12" className="diagram-detail">
+            <text x="341" y="295" fill="#a3b2c9" fontSize="12" className="diagram-detail">
               Opens the alert
             </text>
           </g>

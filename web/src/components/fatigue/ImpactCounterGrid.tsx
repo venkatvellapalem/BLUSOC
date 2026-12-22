@@ -45,7 +45,7 @@ export function ImpactCounterGrid({
           : `-${(((14280 - dailyVolume) / 14280) * 100).toFixed(1)}% volume`,
       deltaType: dailyVolume < 14280 ? "positive" : "neutral",
       icon: Activity,
-      iconBg: "bg-blue-50 text-blue-600 border-blue-200",
+      iconBg: "bg-blue-400/10 text-blue-300 border-blue-400/30",
       description: "Alerts that reach the queue.",
     },
     {
@@ -61,7 +61,7 @@ export function ImpactCounterGrid({
           : `-${(98.7395 - falsePositiveRate).toFixed(1)} points`,
       deltaType: falsePositiveRate < 90 ? "positive" : "negative",
       icon: Filter,
-      iconBg: "bg-purple-50 text-purple-600 border-purple-200",
+      iconBg: "bg-purple-400/10 text-purple-300 border-purple-400/30",
       description: "Share of the queue that needs no action.",
     },
     {
@@ -77,7 +77,7 @@ export function ImpactCounterGrid({
           : `-${Math.round(((42 - mttrMinutes) / 42) * 100)}% time`,
       deltaType: mttrMinutes <= 15 ? "positive" : mttrMinutes < 30 ? "neutral" : "negative",
       icon: Clock,
-      iconBg: "bg-amber-50 text-amber-600 border-amber-200",
+      iconBg: "bg-amber-400/10 text-amber-300 border-amber-400/30",
       description: "Assumed to fall as the queue gets shorter.",
     },
     {
@@ -90,7 +90,7 @@ export function ImpactCounterGrid({
       delta: hoursSaved === 0 ? "0.0 hrs recovered" : `+${hoursSaved.toFixed(1)} hours`,
       deltaType: hoursSaved > 0 ? "positive" : "neutral",
       icon: Zap,
-      iconBg: "bg-emerald-50 text-emerald-600 border-emerald-200",
+      iconBg: "bg-emerald-400/10 text-emerald-300 border-emerald-400/30",
       description: "Time no longer spent closing noise.",
     },
     {
@@ -108,7 +108,7 @@ export function ImpactCounterGrid({
             : "Signal ratio improving",
       deltaType: isTuned ? "positive" : dailyVolume < 10000 ? "neutral" : "negative",
       icon: ShieldAlert,
-      iconBg: "bg-sky-50 text-sky-600 border-sky-200",
+      iconBg: "bg-sky-400/10 text-sky-300 border-sky-400/30",
       description: "Alerts worth a look for each harmless one.",
     },
   ];
@@ -129,10 +129,10 @@ export function ImpactCounterGrid({
           <span
             className={`rounded-md px-2 py-0.5 font-mono text-xs font-bold border ${
               mode === "tuned"
-                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                ? "bg-emerald-400/10 text-emerald-300 border-emerald-400/30"
                 : mode === "raw"
-                  ? "bg-rose-50 text-rose-700 border-rose-200"
-                  : "bg-amber-50 text-amber-700 border-amber-200"
+                  ? "bg-rose-400/10 text-rose-300 border-rose-400/30"
+                  : "bg-amber-400/10 text-amber-300 border-amber-400/30"
             }`}
           >
             {mode === "tuned" ? "All on" : mode === "raw" ? "All off" : "Some on"}
@@ -151,7 +151,7 @@ export function ImpactCounterGrid({
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.25, delay: idx * 0.05 }}
-              className="relative flex flex-col justify-between rounded-xl border border-brand-border bg-brand-surface p-5 shadow-card hover:border-slate-300 transition-colors"
+              className="relative flex flex-col justify-between rounded-xl border border-brand-border bg-brand-surface p-5 shadow-card hover:border-white/10 transition-colors"
             >
               {/* Header */}
               <div className="space-y-3">
@@ -165,10 +165,10 @@ export function ImpactCounterGrid({
                   <span
                     className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold border ${
                       card.deltaType === "positive"
-                        ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                        ? "bg-emerald-400/10 text-emerald-300 border-emerald-400/30"
                         : card.deltaType === "negative"
-                          ? "bg-rose-50 text-rose-700 border-rose-200"
-                          : "bg-slate-100 text-slate-700 border-slate-200"
+                          ? "bg-rose-400/10 text-rose-300 border-rose-400/30"
+                          : "bg-white/5 text-slate-300 border-white/10"
                     }`}
                   >
                     {card.deltaType === "positive" && <ArrowUpRight className="h-3 w-3" />}

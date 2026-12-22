@@ -57,7 +57,13 @@ export default function PipelinePage() {
         <div className="parts-grid">
           {PARTS.map((part) => (
             <article key={part.title}>
-              <Image src={part.logo} alt="" width={30} height={30} />
+              <Image
+                src={part.logo}
+                alt=""
+                width={40}
+                height={40}
+                className={part.logo === "/hawk.png" ? "hawk-tile" : undefined}
+              />
               <h3>{part.title}</h3>
               <p>{part.detail}</p>
             </article>

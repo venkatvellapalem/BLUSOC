@@ -1,6 +1,7 @@
 import { NoisePreview } from "@/components/home/NoisePreview";
 import { SignalFlow } from "@/components/home/SignalFlow";
 import rules from "@/data/rules.json";
+import { getSamples } from "@/lib/samples";
 import { ArrowRight, ArrowUpRight, Check, FileSearch, GitFork, Minus } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -8,6 +9,13 @@ import Link from "next/link";
 const REPOSITORY = "https://github.com/venkatvellapalem/BLUSOC";
 const RULES = Object.values(rules);
 const FILTERS = RULES.filter((rule) => rule.level === 0).length;
+const SAMPLES = getSamples();
+const STATS = [
+  { value: RULES.length, label: "Wazuh rules" },
+  { value: 6, label: "log sources" },
+  { value: 26, label: "test events, run on real Wazuh" },
+  { value: "MIT", label: "license, free to use" },
+];
 const SOURCES = [
   { name: "Suricata", logo: "/logos/suricata.png" },
   { name: "Microsoft 365", logo: "/logos/microsoft-365.svg" },
@@ -54,41 +62,59 @@ export default function HomePage() {
   return (
     <div className="home-page">
       <section className="site-container home-hero" aria-labelledby="hero-title">
-        <div className="hero-copy">
-          <h1 id="hero-title">
-            Wazuh alerts, <span>without the noise.</span>
-          </h1>
-          <p className="hero-description">
-            BLUSOC is an open-source starter kit for small security teams. It filters known noise
-            in Wazuh and opens the alerts that matter in DFIR-IRIS, ready to investigate.
-          </p>
-          <div className="hero-actions">
-            <Link href="/pipeline" className="button-primary">
-              See how it works <ArrowRight size={18} aria-hidden="true" />
-            </Link>
-            <a href={REPOSITORY} target="_blank" rel="noreferrer" className="button-text">
-              View on GitHub <ArrowUpRight size={17} aria-hidden="true" />
-            </a>
-          </div>
-          <p className="hero-note">
-            Free under the MIT license. Rules tested on Wazuh 4.14.10.
-          </p>
+        <div className="hero-hawk">
+          <Image src="/hawk.png" alt="" width={300} height={217} priority />
         </div>
-        <SignalFlow />
-      </section>
-
-      <section className="platform-strip" aria-label="Supported log sources">
-        <div className="site-container platform-inner">
-          <p>Includes rules for</p>
-          <div className="platform-logos">
-            {SOURCES.map((source) => (
-              <div key={source.name}>
-                <Image src={source.logo} alt="" width={27} height={27} className="platform-logo" />
-                <span>{source.name}</span>
-              </div>
+        <h1 id="hero-title">
+          Wazuh alerts, <span>without the noise.</span>
+        </h1>
+        <p className="hero-description">
+          BLUSOC is an open-source starter kit for small security teams. It filters known noise in
+          Wazuh and opens the alerts that matter in DFIR-IRIS, ready to investigate.
+        </p>
+        <div className="hero-actions">
+          <Link href="/pipeline" className="button-primary">
+            See how it works <ArrowRight size={18} aria-hidden="true" />
+          </Link>
+          <a href={REPOSITORY} target="_blank" rel="noreferrer" className="button-text">
+            View on GitHub <ArrowUpRight size={17} aria-hidden="true" />
+          </a>
+        </div>
+        <div className="console">
+          <div className="console-bar">
+            <h2>Example queue</h2>
+            <p>
+              {SAMPLES.length} events in, {SAMPLES.filter((sample) => sample.iris).length} sent to an
+              analyst
+            </p>
+          </div>
+          <ol>
+            {SAMPLES.map((sample, index) => (
+              <li
+                key={sample.key}
+                data-tone={sample.iris ? "sent" : undefined}
+                style={{ animationDelay: `${0.25 + index * 0.16}s` }}
+              >
+                <span>{sample.source}</span>
+                <strong>{sample.name}</strong>
+                <span className="console-rule">
+                  Rule {sample.rule.id}, level {sample.level}
+                </span>
+                <span className="console-outcome" data-severity={sample.iris?.severity}>
+                  {sample.iris ? `${sample.iris.severity}, sent` : sample.outcome}
+                </span>
+              </li>
             ))}
-          </div>
+          </ol>
         </div>
+        <dl className="stats">
+          {STATS.map((stat) => (
+            <div key={stat.label}>
+              <dt>{stat.label}</dt>
+              <dd>{stat.value}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
       <section className="site-container home-section" aria-labelledby="problem-title">
@@ -99,18 +125,31 @@ export default function HomePage() {
             get tired of closing them, and the one that matters waits its turn.
           </p>
         </div>
-        <ol className="step-grid">
-          {STEPS.map((step, index) => (
-            <li key={step.title}>
-              <span aria-hidden="true">{index + 1}</span>
-              <h3>{step.title}</h3>
-              <p>{step.detail}</p>
-              <a href={step.href} target="_blank" rel="noreferrer" className="text-link">
-                {step.action}
-              </a>
-            </li>
-          ))}
-        </ol>
+        <div className="flow-grid">
+          <SignalFlow />
+          <ol className="steps">
+            {STEPS.map((step) => (
+              <li key={step.title}>
+                <h3>{step.title}</h3>
+                <p>{step.detail}</p>
+                <a href={step.href} target="_blank" rel="noreferrer" className="text-link">
+                  {step.action}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div className="sources">
+          <p>Includes rules for</p>
+          <ul>
+            {SOURCES.map((source) => (
+              <li key={source.name}>
+                <Image src={source.logo} alt="" width={40} height={40} />
+                {source.name}
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
 
       <section className="noise-section" aria-labelledby="noise-title">
@@ -138,7 +177,7 @@ export default function HomePage() {
           </p>
         </div>
         <div className="exploration-grid">
-          <Link href="/pipeline" className="exploration-link exploration-blue">
+          <Link href="/pipeline" className="exploration-link">
             <GitFork size={27} strokeWidth={1.5} aria-hidden="true" />
             <h3>Follow an event</h3>
             <p>Choose one of five events and see which rule catches it and where it ends up.</p>
@@ -146,7 +185,7 @@ export default function HomePage() {
               See how it works <ArrowRight size={16} aria-hidden="true" />
             </span>
           </Link>
-          <Link href="/workbench" className="exploration-link exploration-ink">
+          <Link href="/workbench" className="exploration-link">
             <FileSearch size={27} strokeWidth={1.5} aria-hidden="true" />
             <h3>Investigate an alert</h3>
             <p>Open an alert the way an analyst would, with its evidence and what to check next.</p>
