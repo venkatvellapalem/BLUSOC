@@ -1,6 +1,6 @@
 # IRIS integrations
 
-The Python adapter forwards Wazuh alerts to DFIR-IRIS. The status monitor reads IRIS alert changes and records an audit trail. They do not implement the n8n/Laya workflow illustrated by the website.
+The Python adapter forwards Wazuh alerts to DFIR-IRIS. The status monitor reads IRIS alert changes and records an audit trail.
 
 ## Local test
 
@@ -52,7 +52,7 @@ For standalone adapter use, set `IRIS_IOC_IPV4_TYPE_ID` and `IRIS_IOC_IPV6_TYPE_
 - The adapter retains up to 4,000 raw-log characters in the description and reports truncation. It does not change Wazuh’s internal buffers.
 - IP addresses are classified locally. Country, ASN, and reputation are not fabricated.
 - An unsuccessful HTTP response or IRIS application error produces a nonzero exit. There is no automatic POST retry or delivery outbox.
-- The monitor follows IRIS pagination, preserves its baseline in SQLite, and uses capped retry backoff. It does not mutate IRIS, Wazuh, or the showcase.
+- The monitor follows IRIS pagination, preserves its baseline in SQLite, and uses capped retry backoff. It never changes anything in IRIS or Wazuh.
 - The mock implements the response shapes needed by the tests, not the full IRIS application.
 
 Run `npm run test:integrations` for the HTTP and state tests. The [upstream IRIS alert routes](https://github.com/dfir-iris/iris-web/blob/v2.4.29/source/app/blueprints/alerts/alerts_routes.py) define the live API contract.
