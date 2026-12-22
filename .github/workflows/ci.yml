@@ -59,7 +59,7 @@ jobs:
           docker run -d --name blusoc-web -p 127.0.0.1:3000:3000 blusoc-web:ci
           trap 'docker logs blusoc-web; docker rm -f blusoc-web' EXIT
           curl --fail --retry 15 --retry-all-errors --retry-delay 2 http://127.0.0.1:3000/ -o /dev/null
-          for route in pipeline tech-stack workbench fatigue-lab; do
+          for route in pipeline tech-stack workbench fatigue-lab deploy; do
             curl --fail "http://127.0.0.1:3000/$route" -o /dev/null
           done
 

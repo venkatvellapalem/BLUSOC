@@ -33,7 +33,7 @@ Import the repository and use these project settings:
 
 The committed [web/vercel.json](../web/vercel.json) supplies the install and build commands. Security headers are defined once in [next.config.mjs](../web/next.config.mjs).
 
-Use a preview deployment to check all five routes and interactions before promoting a production deployment. SOC server secrets must never be added as `NEXT_PUBLIC_*` variables.
+Use a preview deployment to check all six routes and interactions before promoting a production deployment. SOC server secrets must never be added as `NEXT_PUBLIC_*` variables.
 
 Reference: [Vercel monorepos](https://vercel.com/docs/monorepos) and [Next.js self-hosting](https://nextjs.org/docs/app/guides/self-hosting).
 

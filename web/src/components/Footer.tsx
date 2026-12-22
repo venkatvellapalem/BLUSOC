@@ -23,6 +23,7 @@ export function Footer() {
             <Link href="/workbench">Incident walkthrough</Link>
             <Link href="/fatigue-lab">Fatigue lab</Link>
             <Link href="/tech-stack">Tools</Link>
+            <Link href="/deploy">Deploy</Link>
           </nav>
           <div className="footer-source">
             <a href="https://github.com/venkatvellapalem/BLUSOC" target="_blank" rel="noreferrer">
@@ -33,7 +34,7 @@ export function Footer() {
               target="_blank"
               rel="noreferrer"
             >
-              Deployment guide <ArrowUpRight size={17} aria-hidden="true" />
+              Full install guide <ArrowUpRight size={17} aria-hidden="true" />
             </a>
           </div>
         </div>

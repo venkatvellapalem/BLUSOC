@@ -40,7 +40,7 @@ const STEPS = [
     title: "Set it up once",
     detail:
       "One command installs Wazuh, DFIR-IRIS, and everything between them on a fresh Ubuntu server.",
-    href: `${REPOSITORY}/blob/main/deployment/README.md`,
+    href: "/deploy",
     action: "Open the guide",
   },
 ];
@@ -132,9 +132,9 @@ export default function HomePage() {
               <li key={step.title}>
                 <h3>{step.title}</h3>
                 <p>{step.detail}</p>
-                <a href={step.href} target="_blank" rel="noreferrer" className="text-link">
+                <Link href={step.href} className="text-link">
                   {step.action}
-                </a>
+                </Link>
               </li>
             ))}
           </ol>
@@ -233,14 +233,9 @@ export default function HomePage() {
             You need a fresh Ubuntu 22.04 or 24.04 server. We suggest 4 CPU cores, 8 GB of memory,
             and 80 GB of disk to start. The last command shows the plan without changing anything.
           </p>
-          <a
-            href={`${REPOSITORY}/blob/main/deployment/README.md`}
-            target="_blank"
-            rel="noreferrer"
-            className="button-primary"
-          >
-            Read the setup guide <ArrowUpRight size={17} aria-hidden="true" />
-          </a>
+          <Link href="/deploy" className="button-primary">
+            Read the setup guide <ArrowRight size={17} aria-hidden="true" />
+          </Link>
         </div>
         <pre tabIndex={0} aria-label="Setup commands">
           {`git clone ${REPOSITORY}.git

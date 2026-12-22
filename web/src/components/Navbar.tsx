@@ -12,6 +12,7 @@ const NAV_ITEMS = [
   { name: "Incident walkthrough", href: "/workbench" },
   { name: "Fatigue lab", href: "/fatigue-lab" },
   { name: "Tools", href: "/tech-stack" },
+  { name: "Deploy", href: "/deploy" },
 ];
 
 export function Navbar() {

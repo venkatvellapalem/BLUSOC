@@ -48,6 +48,11 @@ def main():
             path.write_text(text, encoding="utf-8", newline="\n")
         elif not path.exists() or path.read_text(encoding="utf-8") != text:
             sys.exit(f"web/src/data/{name} is out of date. Run npm run data:sync.")
+    guides = "".join((ROOT / name).read_text(encoding="utf-8") for name in ("README.md", "deployment/README.md")).splitlines()
+    blocks = re.findall(r"<Commands>{`(.*?)`}</Commands>", (ROOT / "web/src/app/deploy/page.tsx").read_text(encoding="utf-8"), re.DOTALL)
+    missing = [line for block in blocks for line in block.splitlines() if line not in guides]
+    if missing or not blocks:
+        sys.exit(f"The /deploy page has commands that are not in the written guides: {missing}")
     print(f"Website data matches {len(rules)} shipped rules and the IRIS adapter.")
 
 
