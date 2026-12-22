@@ -1,326 +1,480 @@
 [
   {
     "test_id": "TC-NOISE-001",
-    "description": "CrowdStrike null hostname agent telemetry flood",
+    "description": "CrowdStrike heartbeat with an empty hostname",
     "category": "noise_suppression",
     "expected_rule_id": "100010",
     "expected_level": 0,
-    "expected_status": "suppressed",
     "payload": {
       "vendor": "CrowdStrike",
       "hostname": "",
-      "event_simpleName": "AgentPing",
-      "log": "CrowdStrike agent ping without registered hostname"
+      "event_simpleName": "AgentPing"
     }
   },
   {
     "test_id": "TC-NOISE-002",
-    "description": "CrowdStrike hyphen placeholder hostname heartbeat flood",
+    "description": "CrowdStrike heartbeat with a placeholder hostname",
     "category": "noise_suppression",
     "expected_rule_id": "100010",
     "expected_level": 0,
-    "expected_status": "suppressed",
     "payload": {
       "vendor": "CrowdStrike",
       "hostname": "-",
-      "event_simpleName": "Heartbeat",
-      "log": "CrowdStrike unassigned sensor heartbeat ping"
+      "event_simpleName": "Heartbeat"
     }
   },
   {
     "test_id": "TC-NOISE-003",
-    "description": "Suricata ethertype unknown framing anomaly on sensor interface",
+    "description": "Suricata unknown ethertype notice",
     "category": "noise_suppression",
     "expected_rule_id": "110011",
     "expected_level": 0,
-    "expected_status": "suppressed",
     "payload": {
+      "timestamp": "2026-12-20T10:00:00.000000+0000",
+      "flow_id": 1098231,
+      "in_iface": "enp2s0",
       "event_type": "alert",
-      "log": "SURICATA Ethertype unknown 0x88f7 on interface enp2s0",
-      "src_ip": "10.240.2.5"
+      "src_ip": "203.0.113.45",
+      "src_port": 49181,
+      "dest_ip": "10.240.0.10",
+      "dest_port": 443,
+      "proto": "TCP",
+      "alert": {
+        "action": "allowed",
+        "gid": 1,
+        "signature_id": 1000001,
+        "rev": 1,
+        "signature": "SURICATA Ethertype unknown",
+        "category": "Misc Attack",
+        "severity": 2
+      }
     }
   },
   {
     "test_id": "TC-NOISE-004",
-    "description": "Suricata hardware TCP checksum offload warning",
+    "description": "Suricata TCP checksum notice",
     "category": "noise_suppression",
     "expected_rule_id": "110012",
     "expected_level": 0,
-    "expected_status": "suppressed",
     "payload": {
+      "timestamp": "2026-12-20T10:00:00.000000+0000",
+      "flow_id": 1098231,
+      "in_iface": "enp2s0",
       "event_type": "alert",
-      "log": "SURICATA TCP invalid checksum on wire frame from 10.240.0.15",
-      "src_ip": "10.240.0.15"
+      "src_ip": "203.0.113.45",
+      "src_port": 49181,
+      "dest_ip": "10.240.0.10",
+      "dest_port": 443,
+      "proto": "TCP",
+      "alert": {
+        "action": "allowed",
+        "gid": 1,
+        "signature_id": 1000001,
+        "rev": 1,
+        "signature": "SURICATA TCPv4 invalid checksum",
+        "category": "Misc Attack",
+        "severity": 2
+      }
     }
   },
   {
     "test_id": "TC-NOISE-005",
-    "description": "Suricata asymmetric flow protocol warning from DMZ mirror",
+    "description": "Suricata one-direction protocol notice",
     "category": "noise_suppression",
     "expected_rule_id": "110013",
     "expected_level": 0,
-    "expected_status": "suppressed",
     "payload": {
+      "timestamp": "2026-12-20T10:00:00.000000+0000",
+      "flow_id": 1098231,
+      "in_iface": "enp2s0",
       "event_type": "alert",
-      "log": "SURICATA Applayer Detect protocol only one direction flow id 1098231",
-      "sensor": "corp-gateway-01.blusoc.internal"
+      "src_ip": "203.0.113.45",
+      "src_port": 49181,
+      "dest_ip": "10.240.0.10",
+      "dest_port": 443,
+      "proto": "TCP",
+      "alert": {
+        "action": "allowed",
+        "gid": 1,
+        "signature_id": 1000001,
+        "rev": 1,
+        "signature": "SURICATA Applayer Detect protocol only one direction",
+        "category": "Misc Attack",
+        "severity": 2
+      }
     }
   },
   {
     "test_id": "TC-NOISE-006",
-    "description": "Cloudflare automated synthetic health check request",
+    "description": "Cloudflare health check",
     "category": "noise_suppression",
     "expected_rule_id": "100550",
     "expected_level": 0,
-    "expected_status": "suppressed",
     "payload": {
       "source": "cloudflare",
-      "user_agent": "Cloudflare-Health-Checks/1.0",
-      "client_ip": "172.68.1.1",
       "action": "allow",
-      "log": "Cloudflare synthetic health check loop to origin gateway"
+      "client_ip": "192.0.2.24",
+      "host": "www.example.com",
+      "user_agent": "Mozilla/5.0 (compatible;Cloudflare-Healthchecks/1.0;+https://www.cloudflare.com/)"
     }
   },
   {
     "test_id": "TC-NOISE-007",
-    "description": "Cloudflare synthetic monitoring probe loop",
+    "description": "Uptime monitoring probe",
     "category": "noise_suppression",
     "expected_rule_id": "100550",
     "expected_level": 0,
-    "expected_status": "suppressed",
     "payload": {
-      "source": "CLOUDFLARE WAF",
-      "user_agent": "synthetic-probe-monitor",
-      "client_ip": "172.68.2.5",
+      "source": "cloudflare",
       "action": "allow",
-      "log": "Cloudflare edge synthetic probe polling origin endpoint"
+      "client_ip": "192.0.2.24",
+      "host": "www.example.com",
+      "user_agent": "Mozilla/5.0+(compatible; UptimeRobot/2.0; http://www.uptimerobot.com/)"
     }
   },
   {
     "test_id": "TC-NOISE-008",
-    "description": "Barracuda ESG periodic appliance cluster heartbeat",
+    "description": "Barracuda appliance heartbeat over syslog",
     "category": "noise_suppression",
     "expected_rule_id": "100700",
     "expected_level": 0,
-    "expected_status": "suppressed",
-    "payload": {
-      "facility": "daemon",
-      "log": "Barracuda ESG: Heartbeat status OK from primary cluster node edge-fw-01"
-    }
+    "raw": "Dec 20 10:00:00 edge-fw-01 barracuda: Heartbeat status OK"
   },
   {
     "test_id": "TC-PROXY-001",
-    "description": "Office 365 benign login through corporate egress proxy primary",
+    "description": "Successful sign-in through the primary proxy",
     "category": "proxy_tuning",
     "expected_rule_id": "110078",
     "expected_level": 0,
-    "expected_status": "suppressed",
     "payload": {
       "integration": "office365",
       "office365": {
-        "ClientIP": "198.51.100.14",
+        "CreationTime": "2026-12-20T10:00:00",
+        "Id": "00000000-0000-4000-8000-000000000001",
+        "Operation": "UserLoggedIn",
+        "RecordType": 15,
+        "ResultStatus": "Success",
+        "Version": 1,
         "Workload": "AzureActiveDirectory",
-        "ResultStatus": "Success"
-      },
-      "src_ip": "198.51.100.14",
-      "log": "MS 365: User login via primary egress proxy 198.51.100.14"
+        "ClientIP": "198.51.100.14",
+        "UserId": "alex@example.com"
+      }
     }
   },
   {
     "test_id": "TC-PROXY-002",
-    "description": "Office 365 benign login through corporate egress proxy secondary",
+    "description": "Successful sign-in through the secondary proxy, with a port",
     "category": "proxy_tuning",
     "expected_rule_id": "110078",
     "expected_level": 0,
-    "expected_status": "suppressed",
     "payload": {
       "integration": "office365",
       "office365": {
-        "ClientIP": "198.51.100.242",
+        "CreationTime": "2026-12-20T10:00:00",
+        "Id": "00000000-0000-4000-8000-000000000001",
+        "Operation": "UserLoggedIn",
+        "RecordType": 15,
+        "ResultStatus": "Success",
+        "Version": 1,
         "Workload": "AzureActiveDirectory",
-        "ResultStatus": "Success"
-      },
-      "src_ip": "198.51.100.242",
-      "log": "MS 365: User login via secondary egress proxy 198.51.100.242"
+        "ClientIP": "198.51.100.242:17474",
+        "UserId": "alex@example.com"
+      }
     }
   },
   {
     "test_id": "TC-PROXY-003",
-    "description": "Office 365 credential stuffing attack from untrusted foreign ASN",
-    "category": "account_takeover",
+    "description": "Failed sign-in from an outside address",
+    "category": "proxy_tuning",
     "expected_rule_id": "110080",
     "expected_level": 10,
-    "expected_status": "actionable_alert",
     "payload": {
       "integration": "office365",
       "office365": {
-        "ClientIP": "185.220.101.5",
+        "CreationTime": "2026-12-20T10:00:00",
+        "Id": "00000000-0000-4000-8000-000000000001",
+        "Operation": "UserLoginFailed",
+        "RecordType": 15,
+        "ResultStatus": "Failed",
+        "Version": 1,
         "Workload": "AzureActiveDirectory",
-        "ResultStatus": "Failed"
-      },
-      "src_ip": "185.220.101.5",
-      "log": "MS 365: Failed authentication flood from untrusted ASN exit node 185.220.101.5"
+        "ClientIP": "203.0.113.77",
+        "UserId": "alex@example.com"
+      }
     }
   },
   {
     "test_id": "TC-THREAT-001",
-    "description": "CrowdStrike Falcon high severity malware binary detection",
-    "category": "endpoint_edr",
+    "description": "CrowdStrike high severity detection",
+    "category": "threat_detection",
     "expected_rule_id": "100011",
     "expected_level": 8,
-    "expected_status": "actionable_alert",
     "payload": {
       "vendor": "CrowdStrike",
       "hostname": "corp-endpoint-115",
-      "filename": "BadPotato.exe",
-      "severity": "HIGH",
-      "event_simpleName": "DetectionSummaryEvent",
-      "log": "CrowdStrike Falcon: BadPotato.exe flagged by ML on-sensor protection"
+      "severity": "High",
+      "filename": "sample.exe",
+      "event_simpleName": "DetectionSummaryEvent"
     }
   },
   {
     "test_id": "TC-THREAT-002",
-    "description": "CrowdStrike Falcon critical ransomware payload detection",
-    "category": "endpoint_edr",
+    "description": "CrowdStrike critical severity detection",
+    "category": "threat_detection",
     "expected_rule_id": "100011",
     "expected_level": 8,
-    "expected_status": "actionable_alert",
     "payload": {
       "vendor": "CrowdStrike",
-      "hostname": "corp-endpoint-042",
-      "filename": "hoic2.1.exe",
+      "hostname": "corp-endpoint-115",
       "severity": "CRITICAL",
-      "event_simpleName": "DetectionSummaryEvent",
-      "log": "CrowdStrike Falcon: FileAnalysis ML algorithm high-confidence malware match"
+      "filename": "sample.dll",
+      "event_simpleName": "DetectionSummaryEvent"
     }
   },
   {
     "test_id": "TC-THREAT-003",
-    "description": "CrowdStrike Falcon lateral movement indicator via remote execution",
-    "category": "lateral_movement",
+    "description": "CrowdStrike lateral movement technique",
+    "category": "threat_detection",
     "expected_rule_id": "100019",
     "expected_level": 8,
-    "expected_status": "actionable_alert",
     "payload": {
       "vendor": "CrowdStrike",
-      "hostname": "corp-endpoint-088",
+      "hostname": "corp-endpoint-115",
       "technique": "Lateral Movement",
-      "event_simpleName": "ProcessRollup2",
-      "log": "CrowdStrike Falcon: Lateral Movement PsExec invocation detected"
+      "event_simpleName": "ProcessRollup2"
     }
   },
   {
     "test_id": "TC-THREAT-004",
-    "description": "CrowdStrike Falcon informational host containment telemetry",
-    "category": "sensor_event",
+    "description": "CrowdStrike informational event",
+    "category": "threat_detection",
     "expected_rule_id": "100013",
     "expected_level": 5,
-    "expected_status": "actionable_alert",
     "payload": {
       "vendor": "CrowdStrike",
-      "hostname": "corp-endpoint-021",
-      "severity": "INFORMATIONAL",
-      "event_type": "containment_status",
-      "log": "CrowdStrike Falcon: Host network containment state toggled to active"
+      "hostname": "corp-endpoint-115",
+      "severity": "Informational",
+      "event_type": "containment_status"
     }
   },
   {
     "test_id": "TC-THREAT-005",
-    "description": "Suricata real-time DPI detection of ET DROP blocklist source",
-    "category": "threat_intel",
+    "description": "Suricata DROP list match",
+    "category": "threat_detection",
     "expected_rule_id": "110001",
     "expected_level": 10,
-    "expected_status": "actionable_alert",
     "payload": {
+      "timestamp": "2026-12-20T10:00:00.000000+0000",
+      "flow_id": 1098231,
+      "in_iface": "enp2s0",
       "event_type": "alert",
-      "log": "Suricata Real-Time DPI Threat Detected: ET DROP Dshield Block Listed Source group 1 on corp-gateway-01.blusoc.internal",
-      "src_ip": "64.62.156.159",
-      "dest_ip": "10.240.0.10"
+      "src_ip": "203.0.113.45",
+      "src_port": 49181,
+      "dest_ip": "10.240.0.10",
+      "dest_port": 443,
+      "proto": "TCP",
+      "alert": {
+        "action": "allowed",
+        "gid": 1,
+        "signature_id": 1000001,
+        "rev": 1,
+        "signature": "ET DROP Dshield Block Listed Source group 1",
+        "category": "Misc Attack",
+        "severity": 2
+      }
     }
   },
   {
     "test_id": "TC-THREAT-006",
-    "description": "Suricata real-time DPI detection of CINS Army reputation threat",
-    "category": "threat_intel",
+    "description": "Suricata CINS list match",
+    "category": "threat_detection",
     "expected_rule_id": "110001",
     "expected_level": 10,
-    "expected_status": "actionable_alert",
     "payload": {
+      "timestamp": "2026-12-20T10:00:00.000000+0000",
+      "flow_id": 1098231,
+      "in_iface": "enp2s0",
       "event_type": "alert",
-      "log": "Suricata Real-Time DPI Threat Detected: ET CINS Active Threat Intelligence Poor Reputation IP group 127 on corp-gateway-01.blusoc.internal",
-      "src_ip": "85.217.149.3",
-      "dest_ip": "10.240.0.10"
+      "src_ip": "203.0.113.45",
+      "src_port": 49181,
+      "dest_ip": "10.240.0.10",
+      "dest_port": 443,
+      "proto": "TCP",
+      "alert": {
+        "action": "allowed",
+        "gid": 1,
+        "signature_id": 1000001,
+        "rev": 1,
+        "signature": "ET CINS Active Threat Intelligence Poor Reputation IP group 127",
+        "category": "Misc Attack",
+        "severity": 2
+      }
     }
   },
   {
     "test_id": "TC-THREAT-007",
-    "description": "Suricata critical remote code execution GPL attack response",
-    "category": "exploit_rce",
+    "description": "Suricata response that looks like command execution",
+    "category": "threat_detection",
     "expected_rule_id": "100400",
     "expected_level": 12,
-    "expected_status": "actionable_alert",
     "payload": {
+      "timestamp": "2026-12-20T10:00:00.000000+0000",
+      "flow_id": 1098231,
+      "in_iface": "enp2s0",
       "event_type": "alert",
-      "log": "Suricata Real-Time DPI Threat Detected: GPL ATTACK_RESPONSE id check returned root on corp-linux-07.blusoc.internal",
-      "src_ip": "108.157.238.122",
-      "dest_ip": "10.240.0.216"
+      "src_ip": "203.0.113.45",
+      "src_port": 49181,
+      "dest_ip": "10.240.0.10",
+      "dest_port": 443,
+      "proto": "TCP",
+      "alert": {
+        "action": "allowed",
+        "gid": 1,
+        "signature_id": 1000001,
+        "rev": 1,
+        "signature": "GPL ATTACK_RESPONSE id check returned root",
+        "category": "Misc Attack",
+        "severity": 2
+      }
     }
   },
   {
     "test_id": "TC-THREAT-008",
-    "description": "Cloudflare WAF blocked exploit injection targeting internal domain",
-    "category": "waf_block",
+    "description": "Cloudflare blocked request",
+    "category": "threat_detection",
     "expected_rule_id": "100800",
     "expected_level": 10,
-    "expected_status": "actionable_alert",
     "payload": {
-      "source": "CLOUDFLARE WAF",
+      "source": "cloudflare",
       "action": "block",
-      "client_ip": "62.60.130.199",
-      "host": "blusoc.internal",
-      "user_agent": "wp2shell",
-      "log": "Cloudflare WAF: Request blocked from 62.60.130.199 targeting blusoc.internal"
+      "client_ip": "192.0.2.24",
+      "host": "www.example.com",
+      "user_agent": "curl/8.5.0"
     }
   },
   {
     "test_id": "TC-THREAT-009",
-    "description": "Wazuh Rootcheck trojaned system utility detection",
-    "category": "privilege_escalation",
+    "description": "Rootcheck trojan signature",
+    "category": "threat_detection",
     "expected_rule_id": "100031",
     "expected_level": 12,
-    "expected_status": "actionable_alert",
-    "payload": {
-      "hostname": "corp-linux-02.blusoc.internal",
-      "log": "Host-based anomaly detection: Trojaned version of file '/usr/bin/md5sum' detected."
-    }
+    "location": "rootcheck",
+    "raw": "Trojaned version of file '/usr/bin/md5sum' detected. Signature used: 'bash|^/bin/sh|file.h|proc.h|/dev/' (Generic)."
   },
   {
     "test_id": "TC-REGRESSION-001",
-    "description": "A malware alert with an empty hostname must not be treated as a heartbeat",
+    "description": "A detection with no hostname is not mistaken for a heartbeat",
     "category": "regression",
     "expected_rule_id": "100011",
     "expected_level": 8,
-    "expected_status": "alert",
     "payload": {
       "vendor": "CrowdStrike",
       "hostname": "",
-      "event_simpleName": "DetectionSummaryEvent",
-      "severity": "HIGH",
-      "log": "Malicious binary detected on an unnamed host"
+      "severity": "High",
+      "event_simpleName": "DetectionSummaryEvent"
     }
   },
   {
     "test_id": "TC-REGRESSION-002",
-    "description": "A failed login outside the exact proxy allowlist remains visible",
+    "description": "Another address in the proxy network is not trusted",
     "category": "regression",
     "expected_rule_id": "110080",
     "expected_level": 10,
-    "expected_status": "alert",
     "payload": {
       "integration": "office365",
       "office365": {
+        "CreationTime": "2026-12-20T10:00:00",
+        "Id": "00000000-0000-4000-8000-000000000001",
+        "Operation": "UserLoginFailed",
+        "RecordType": 15,
+        "ResultStatus": "Failed",
+        "Version": 1,
+        "Workload": "AzureActiveDirectory",
         "ClientIP": "198.51.100.99",
-        "ResultStatus": "Failed"
+        "UserId": "alex@example.com"
+      }
+    }
+  },
+  {
+    "test_id": "TC-REGRESSION-003",
+    "description": "A blocked request with a health check user agent still alerts",
+    "category": "regression",
+    "expected_rule_id": "100800",
+    "expected_level": 10,
+    "payload": {
+      "source": "cloudflare",
+      "action": "block",
+      "client_ip": "192.0.2.24",
+      "host": "www.example.com",
+      "user_agent": "Mozilla/5.0+(compatible; UptimeRobot/2.0; http://www.uptimerobot.com/)"
+    }
+  },
+  {
+    "test_id": "TC-REGRESSION-004",
+    "description": "A failed sign-in through a proxy keeps its stock alert",
+    "category": "regression",
+    "expected_rule_id": "91545",
+    "expected_level": 3,
+    "payload": {
+      "integration": "office365",
+      "office365": {
+        "CreationTime": "2026-12-20T10:00:00",
+        "Id": "00000000-0000-4000-8000-000000000001",
+        "Operation": "UserLoginFailed",
+        "RecordType": 15,
+        "ResultStatus": "Failed",
+        "Version": 1,
+        "Workload": "AzureActiveDirectory",
+        "ClientIP": "198.51.100.14",
+        "UserId": "alex@example.com"
+      }
+    }
+  },
+  {
+    "test_id": "TC-REGRESSION-005",
+    "description": "A mailbox rule change through a proxy keeps its stock alert",
+    "category": "regression",
+    "expected_rule_id": "91533",
+    "expected_level": 3,
+    "payload": {
+      "integration": "office365",
+      "office365": {
+        "CreationTime": "2026-12-20T10:00:00",
+        "Id": "00000000-0000-4000-8000-000000000001",
+        "Operation": "New-InboxRule",
+        "RecordType": 1,
+        "ResultStatus": "Success",
+        "Version": 1,
+        "Workload": "Exchange",
+        "ClientIP": "198.51.100.14",
+        "UserId": "alex@example.com"
+      }
+    }
+  },
+  {
+    "test_id": "TC-REGRESSION-006",
+    "description": "An ordinary Suricata alert keeps its stock alert",
+    "category": "regression",
+    "expected_rule_id": "86601",
+    "expected_level": 3,
+    "payload": {
+      "timestamp": "2026-12-20T10:00:00.000000+0000",
+      "flow_id": 1098231,
+      "in_iface": "enp2s0",
+      "event_type": "alert",
+      "src_ip": "203.0.113.45",
+      "src_port": 49181,
+      "dest_ip": "10.240.0.10",
+      "dest_port": 443,
+      "proto": "TCP",
+      "alert": {
+        "action": "allowed",
+        "gid": 1,
+        "signature_id": 1000001,
+        "rev": 1,
+        "signature": "ET INFO Session Traversal Utilities for NAT",
+        "category": "Misc Attack",
+        "severity": 2
       }
     }
   }

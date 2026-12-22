@@ -1,0 +1,29 @@
+<group name="office365,proxy_tuning,">
+
+  <!--
+    Microsoft 365 sign-ins seen through your own egress proxies.
+    198.51.100.14 and 198.51.100.242 are documentation addresses. Replace them in BOTH rules.
+    91532 is the stock Wazuh rule for Microsoft 365 audit events. ClientIP can include a port.
+  -->
+
+  <!-- Successful sign-ins only. Failed sign-ins and mailbox changes from the proxies keep their stock alerts. -->
+  <rule id="110078" level="0">
+    <if_sid>91532</if_sid>
+    <field name="office365.Operation">^UserLoggedIn$</field>
+    <field name="office365.ClientIP" type="pcre2">^198\.51\.100\.(14|242)(:\d+)?$</field>
+    <description>Microsoft 365: successful sign-in through a known egress proxy</description>
+    <group>office365,proxy_tuning,suppression,</group>
+  </rule>
+
+  <rule id="110080" level="10">
+    <if_sid>91532</if_sid>
+    <field name="office365.Operation">^UserLoginFailed$</field>
+    <field name="office365.ClientIP" type="pcre2" negate="yes">^198\.51\.100\.(14|242)(:\d+)?$</field>
+    <description>Microsoft 365: failed sign-in from outside the known egress proxies</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>office365,credential_access,</group>
+  </rule>
+
+</group>
