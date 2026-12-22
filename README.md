@@ -1,90 +1,122 @@
+<div align="center">
+
 # BLUSOC
 
-An open-source collection of detection rules, Python integrations, deployment tooling, and interactive demos that explain how security alerts become useful signals.
+**Wazuh alerts, without the noise.**
 
-[Explore the code](https://github.com/venkatvellapalem/BLUSOC) · [Architecture](docs/architecture.md) · [Deploy the SOC stack](deployment/README.md) · [Contribute](CONTRIBUTING.md)
+Open-source Wazuh rules that filter known noise, an adapter that opens the alerts that matter in DFIR-IRIS, and an installer that sets up both on one Ubuntu server.
 
-![BLUSOC interactive showcase](docs/assets/overview.jpg)
+[![Validate](https://github.com/venkatvellapalem/BLUSOC/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/venkatvellapalem/BLUSOC/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/venkatvellapalem/BLUSOC)](https://github.com/venkatvellapalem/BLUSOC/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-## Components
+[Live demo](https://blusoc.vercel.app) · [Install guide](deployment/README.md) · [Architecture](docs/architecture.md) · [Contributing](CONTRIBUTING.md)
 
-| Component | What you can do |
-| --- | --- |
-| **Web showcase** | Follow a sample alert, explore the platform directory, inspect an incident, and experiment with noise suppression. |
-| **Detection engineering** | Review 15 Wazuh rules and run the accompanying event scenarios. |
-| **Integrations** | Transform Wazuh alerts for DFIR-IRIS and monitor IRIS status changes with persistent local state. |
-| **Deployment** | Validate configuration, preview a six-step plan, and provision a dedicated Ubuntu server. |
+![BLUSOC: Wazuh filters the noise, the adapter sets the severity, and DFIR-IRIS opens the alert](docs/assets/overview.png)
 
-The website illustrates a wider **Wazuh → n8n → Laya → response** workflow. The server scripts provision **Wazuh → Python adapter → DFIR-IRIS**. The n8n, Laya, vendor ingestion, notification, and containment integrations are illustrated separately; they are not installed by the deployment suite.
+</div>
 
-## Run the website
+## Why BLUSOC
 
-Use Node.js 24, as specified in [`.nvmrc`](.nvmrc).
+Security tools raise alerts for heartbeats, health checks, and normal sign-ins. Small teams spend their time closing them, and the alert that matters waits in the same queue.
+
+BLUSOC gives those teams a tested starting point: rules that drop events known to be harmless, and a direct path from a serious alert to an investigation.
+
+## What you get
+
+- **15 Wazuh rules.** Seven filter known noise and eight detect events worth a look. They cover Suricata, Microsoft 365, CrowdStrike, Cloudflare, Barracuda, and Wazuh rootcheck.
+- **DFIR-IRIS adapter.** Sends alerts at level 6 and above to DFIR-IRIS with a severity, the original log entry, and the addresses involved.
+- **Status monitor.** Keeps a local record of status and owner changes in DFIR-IRIS. It only reads.
+- **Installer.** Sets up a Wazuh manager, DFIR-IRIS, and the parts between them, then checks that each service responds.
+- **Documentation.** An [incident response playbook](docs/incident_response_playbook.md) and a [worked example of tuning a rule](detection-engineering/docs/alert_fatigue_study.md).
+
+## How it works
+
+```mermaid
+flowchart LR
+  S["Log sources"] --> W["Wazuh manager<br/>BLUSOC rules"]
+  W -->|"Known noise"| D["Dropped"]
+  W -->|"Below level 6"| K["Kept in Wazuh"]
+  W -->|"Level 6 and above"| A["Python adapter"]
+  A --> I["DFIR-IRIS alert"]
+```
+
+You can [follow sample events through each step](https://blusoc.vercel.app/pipeline) in the live demo.
+
+## Quick start
+
+You need a fresh, dedicated Ubuntu 22.04 or 24.04 server with root access. For an evaluation, start with 4 vCPU, 8 GB of memory, and 80 GB of disk.
+
+Create the private configuration and preview the plan. Neither command changes the system:
 
 ```bash
 git clone https://github.com/venkatvellapalem/BLUSOC.git
 cd BLUSOC
+python3 deployment/config.py init
+bash deployment/deploy.sh --dry-run
+```
+
+Review `deployment/.env`, then install and send a test alert through the whole path:
+
+```bash
+sudo bash deployment/deploy.sh --non-interactive
+sudo python3 deployment/config.py send-test-alert
+```
+
+DFIR-IRIS is then available on the server at `https://localhost:8443`. The [install guide](deployment/README.md) covers remote access, network rules, backups, and troubleshooting.
+
+> [!IMPORTANT]
+> The Microsoft 365 rules use placeholder proxy addresses. Replace them with your own in [`blusoc_02_proxy_egress.xml`](detection-engineering/wazuh/rules/blusoc_02_proxy_egress.xml), and try every filter against your own events before relying on it.
+
+### Rules only
+
+Already running Wazuh? Copy the files in [`detection-engineering/wazuh/rules`](detection-engineering/wazuh/rules) to `/var/ossec/etc/rules/`, make them readable by the `wazuh` group, and restart the manager.
+
+## Scope
+
+BLUSOC is a starter kit, not a complete security operations platform. It does not include:
+
+- the Wazuh dashboard or indexer
+- collectors for vendor cloud APIs, so CrowdStrike, Cloudflare, and Microsoft 365 events must already reach Wazuh as JSON
+- Slack, Discord, or email notifications
+- automatic blocking or isolation
+
+## Testing
+
+| Check | When it runs | What it proves |
+| --- | --- | --- |
+| Rule engine | Every push and pull request | A real Wazuh 4.14.10 manager loads the rules, and 26 sample events each match the expected rule |
+| Repository | Every push and pull request | Adapter, installer, documentation, and website checks pass, and the website builds |
+| Full install | Started by hand before a release | The installer completes on fresh Ubuntu 22.04 and 24.04 machines, and a test event sent through syslog appears in DFIR-IRIS |
+
+To run the repository checks yourself, follow the [development setup](CONTRIBUTING.md#development) and run `npm run verify:all`.
+
+## Website
+
+The [live demo](https://blusoc.vercel.app) is a Next.js site that needs no database or API key. With Node.js 24:
+
+```bash
 npm ci
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). The showcase needs **no database, API key, or environment file**.
+Its sample events are synthetic. The rule matches and DFIR-IRIS alerts shown were recorded from Wazuh and the adapter. The alert volumes in the fatigue lab are example numbers. See [web deployment](docs/web-deployment.md) for hosting.
 
-| Route | Experience |
-| --- | --- |
-| `/` | A visual introduction to the project |
-| `/pipeline` | Interactive detection and response scenarios |
-| `/tech-stack` | The platforms and their roles |
-| `/workbench` | A read-only incident walkthrough |
-| `/fatigue-lab` | An illustrative suppression model |
-
-For a local production build, run `npm run build`, then `npm start`.
-
-## Deploy
-
-**Website:** See [web deployment](docs/web-deployment.md) for Vercel, a Node server, and Docker.
-
-**SOC server:** Use the [deployment guide](deployment/README.md) on a dedicated Ubuntu 22.04 or 24.04 host. Start by generating your private configuration and inspecting the plan:
-
-```bash
-python3 deployment/config.py init
-python3 deployment/config.py check
-bash deployment/deploy.sh --dry-run
-```
-
-Review `deployment/.env` before running the privileged provisioning command from the guide. Missing secrets, unsupported hosts, invalid configuration, and failed readiness checks stop the deployment.
-
-## Validate changes
-
-Python 3.10+ and Bash are required in addition to Node. Git for Windows includes Bash. Create and activate a Python virtual environment first; see [development setup](CONTRIBUTING.md#development).
-
-```bash
-python -m pip install -r requirements-dev.txt
-npm run verify:all
-```
-
-This runs linting, TypeScript, dataset consistency checks, rule scenarios, integration tests, deployment tests, documentation checks, the repository audit, and a production web build. CI runs the same checks.
-
-Rule scenarios model matching behavior; they do not replace testing with `wazuh-logtest` on your target manager. Provisioning also runs the actual `wazuh-analysisd -t` check. See [validation scope](docs/architecture.md#validation-boundaries).
-
-## Repository structure
+## Repository layout
 
 ```text
-data/                    Sanitized source datasets
-detection-engineering/   Wazuh rules, event scenarios, and tuning study
-integrations/            IRIS adapter, status monitor, and local mock API
-deployment/              Environment tooling, provisioning, and readiness checks
-web/                     Next.js showcase and local font assets
-docs/                    Architecture, deployment, and incident response
-scripts/                 Repository and dataset verification
+detection-engineering/   Wazuh rules, sample events, and the tuning example
+integrations/            DFIR-IRIS adapter, status monitor, and a mock API
+deployment/              Configuration tool, installer, and health checks
+docs/                    Architecture, incident response, and web hosting
+web/                     Website source
+scripts/                 Repository checks
 ```
-
-The 67 bundled alert samples use sanitized infrastructure identifiers. Interactive outcomes, animation counters, confidence scores, and fatigue-lab estimates are demonstrations, not live measurements or performance guarantees.
 
 ## Contributing
 
-Small, focused improvements are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) for local setup and pull request expectations, and [SECURITY.md](SECURITY.md) for reporting security issues.
+Bug reports, new rules, and corrections are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md), or ask a question in [Discussions](https://github.com/venkatvellapalem/BLUSOC/discussions). Report security problems privately, as described in [SECURITY.md](SECURITY.md).
 
 ## License
 
-Project code is licensed under [MIT](LICENSE). Bundled fonts retain their [SIL Open Font License notices](web/src/fonts). Third-party product names and logos belong to their respective owners; their appearance describes the architecture and does not imply affiliation.
+BLUSOC is released under the [MIT License](LICENSE). Bundled fonts keep their [SIL Open Font License](web/src/fonts). Product names and logos belong to their owners, and their use here does not imply affiliation.
