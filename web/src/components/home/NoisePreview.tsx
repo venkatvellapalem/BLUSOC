@@ -8,7 +8,7 @@ export function NoisePreview() {
   return (
     <div className="noise-preview">
       <div className="noise-preview-heading">
-        <h3>A little tuning. A lot of clarity.</h3>
+        <h3>One queue, two views</h3>
         <button
           type="button"
           role="switch"
@@ -24,8 +24,8 @@ export function NoisePreview() {
         className="noise-plot"
         aria-label={
           filtered
-            ? "Illustration showing known noise removed and threat signals remaining"
-            : "Illustration showing threat signals mixed with known noise"
+            ? "Illustration of a queue where only the six alerts worth a look remain"
+            : "Illustration of a queue where six alerts worth a look are mixed with 84 harmless ones"
         }
       >
         {Array.from({ length: 90 }, (_, i) => (
@@ -43,15 +43,15 @@ export function NoisePreview() {
         </span>
         <span>
           <i />
-          Threat signals
+          Worth a look
         </span>
         <span className="noise-state">
           <ArrowDownRight size={15} aria-hidden="true" />
-          {filtered ? "Focus on what matters" : "Every event competes for attention"}
+          {filtered ? "6 alerts to review" : "90 alerts to review"}
         </span>
       </div>
       <p className="noise-caption">
-        A simple illustration. Explore the lab for the full tuning model.
+        An illustration, not a measurement.
       </p>
     </div>
   );

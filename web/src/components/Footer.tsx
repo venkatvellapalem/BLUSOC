@@ -9,24 +9,24 @@ export function Footer() {
         <div className="footer-top">
           <div>
             <Link href="/" className="footer-brand">
-              <Image src="/brand-mark.png" alt="" width={38} height={33} />
+              <Image src="/hawk.png" alt="" width={41} height={30} />
               <span>BLUSOC</span>
             </Link>
             <p>
-              A closer look at detection engineering.
+              Open-source Wazuh rules and a DFIR-IRIS adapter
               <br />
-              Built to explore. Open to build on.
+              for small security teams.
             </p>
           </div>
           <nav aria-label="Footer navigation">
-            <Link href="/pipeline">Pipeline</Link>
-            <Link href="/tech-stack">Tech stack</Link>
+            <Link href="/pipeline">How it works</Link>
             <Link href="/workbench">Incident walkthrough</Link>
             <Link href="/fatigue-lab">Fatigue lab</Link>
+            <Link href="/tech-stack">Tools</Link>
           </nav>
           <div className="footer-source">
             <a href="https://github.com/venkatvellapalem/BLUSOC" target="_blank" rel="noreferrer">
-              Find it on GitHub <ArrowUpRight size={17} aria-hidden="true" />
+              View on GitHub <ArrowUpRight size={17} aria-hidden="true" />
             </a>
             <a
               href="https://github.com/venkatvellapalem/BLUSOC/blob/main/deployment/README.md"
@@ -39,7 +39,7 @@ export function Footer() {
         </div>
         <div className="footer-bottom">
           <p>Open source under the MIT license.</p>
-          <p>Interactive showcase · Sanitized data · Simulated workflows</p>
+          <p>The events shown on this site are made up.</p>
         </div>
       </div>
     </footer>

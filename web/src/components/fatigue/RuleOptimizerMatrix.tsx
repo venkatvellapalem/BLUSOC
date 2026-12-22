@@ -1,22 +1,24 @@
 "use client";
 
+import rules from "@/data/rules.json";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, ChevronDown, ChevronUp, Copy, FileCode, Info, Layers, Sliders } from "lucide-react";
 import { useState } from "react";
 
+const SHIPPED: Record<string, { file: string; xml: string }> = rules;
+
 export interface SuppressionRule {
   id: string;
   ruleNumber: number;
+  companion?: number;
   name: string;
   component: string;
   eventsPerDay: number;
   percentage: number;
   sensor: string;
   level: number;
-  xmlPath: string;
   summary: string;
   rationale: string;
-  rawXml: string;
   tags: string[];
   color: {
     bg: string;
@@ -31,24 +33,15 @@ export const SUPPRESSION_RULES: SuppressionRule[] = [
   {
     id: "rule-100010",
     ruleNumber: 100010,
-    name: "CrowdStrike Null-Hostname Suppression",
+    name: "CrowdStrike heartbeats",
     component: "CrowdStrike Falcon EDR",
     eventsPerDay: 6840,
     percentage: 47.9,
-    sensor: "Workstation & Server Endpoints",
+    sensor: "Endpoints",
     level: 0,
-    xmlPath: "detection-engineering/wazuh/rules/01_suppression_rules.xml",
-    summary: "Filters AgentPing and Heartbeat events with an empty or placeholder hostname.",
+    summary: "Drops sensor heartbeats that have no hostname.",
     rationale:
-      "The rule checks the vendor, hostname, and heartbeat event name together. An empty hostname alone does not suppress a threat event. Its modeled contribution is 6,840 events per day.",
-    rawXml: `<rule id="100010" level="0">
-  <decoded_as>json</decoded_as>
-  <field name="vendor">^CrowdStrike$</field>
-  <field name="hostname">^$|^-$|^UNKNOWN$|^null$</field>
-  <field name="event_simpleName">^AgentPing$|^Heartbeat$</field>
-  <description>CrowdStrike Falcon: Suppress parent telemetry stream and null-hostname agent status floods</description>
-  <group>crowdstrike,noise_suppression,parent_rule,</group>
-</rule>`,
+      "The rule needs the vendor, a missing hostname, and a heartbeat event name together. A detection with a missing hostname still raises an alert.",
     tags: ["crowdstrike", "noise_suppression", "parent_rule", "endpoint"],
     color: {
       bg: "bg-indigo-50/50",
@@ -61,28 +54,17 @@ export const SUPPRESSION_RULES: SuppressionRule[] = [
   {
     id: "rule-110011",
     ruleNumber: 110011,
-    name: "Suricata Ethertype Unknown Suppression",
-    component: "Suricata network telemetry",
+    companion: 110012,
+    name: "Suricata decoder notices",
+    component: "Suricata",
     eventsPerDay: 3210,
     percentage: 22.5,
-    sensor: "Mirrored network traffic",
+    sensor: "Network",
     level: 0,
-    xmlPath: "detection-engineering/wazuh/rules/01_suppression_rules.xml",
     summary:
-      "Filters known link-layer framing warnings; inspect the XML for the companion checksum rule.",
+      "Drops notices about unknown frame types and invalid checksums.",
     rationale:
-      "This example filters the specific Suricata diagnostic strings shown below. Confirm these patterns are benign for your own sensor before enabling suppression. The model assigns this group 3,210 daily events.",
-    rawXml: `<rule id="110011" level="0">
-  <match>SURICATA Ethertype unknown</match>
-  <description>Suricata: Suppress benign ethertype unknown and non-standard link-layer frame warnings</description>
-  <group>suricata,noise_suppression,link_layer,</group>
-</rule>
-
-<rule id="110012" level="0">
-  <match>SURICATA TCP invalid checksum|SURICATA UDP invalid checksum</match>
-  <description>Suricata: Suppress hardware checksum offload artifacts on high-throughput sensor interfaces</description>
-  <group>suricata,noise_suppression,interface_artifacts,</group>
-</rule>`,
+      "These notices usually come from how the sensor captures traffic, not from an attack. Confirm that on your own sensor first.",
     tags: ["suricata", "noise_suppression", "link_layer", "dpi"],
     color: {
       bg: "bg-violet-50/50",
@@ -95,24 +77,16 @@ export const SUPPRESSION_RULES: SuppressionRule[] = [
   {
     id: "rule-110078",
     ruleNumber: 110078,
-    name: "O365 Corporate Egress Proxy Whitelist",
-    component: "Microsoft 365 / Azure AD",
+    name: "Office sign-ins",
+    component: "Microsoft 365",
     eventsPerDay: 2980,
     percentage: 20.9,
-    sensor: "Corporate SaaS Egress Gateway",
+    sensor: "Identity",
     level: 0,
-    xmlPath: "detection-engineering/wazuh/rules/02_proxy_egress_tuning.xml",
     summary:
-      "Distinguishes sanctioned corporate egress proxies (198.51.100.14, 198.51.100.242) from external credential stuffing.",
+      "Drops successful sign-ins that come through your own proxies.",
     rationale:
-      "The example matches two sanitized corporate proxy addresses exactly. Replace them with your verified egress addresses and assess the event scope before use. This model assigns the rule 2,980 daily events.",
-    rawXml: `<rule id="110078" level="0">
-  <decoded_as>json</decoded_as>
-  <field name="integration">^office365$</field>
-  <field name="office365.ClientIP">^198\\.51\\.100\\.14$|^198\\.51\\.100\\.242$</field>
-  <description>Office 365: Benign corporate egress login from authorized proxy (198.51.100.14, 198.51.100.242) silenced to level 0</description>
-  <group>office365,proxy_tuning,suppression,</group>
-</rule>`,
+      "Failed sign-ins and mailbox changes from the same proxies still raise alerts. The two addresses are placeholders; replace them with your own.",
     tags: ["office365", "proxy_tuning", "suppression", "identity"],
     color: {
       bg: "bg-sky-50/50",
@@ -125,24 +99,16 @@ export const SUPPRESSION_RULES: SuppressionRule[] = [
   {
     id: "rule-100550",
     ruleNumber: 100550,
-    name: "Cloudflare Synthetic Probe Silence",
-    component: "Cloudflare Edge WAF",
+    name: "Uptime checks",
+    component: "Cloudflare",
     eventsPerDay: 1066,
     percentage: 7.5,
-    sensor: "Edge Reverse Proxy",
+    sensor: "Web edge",
     level: 0,
-    xmlPath: "detection-engineering/wazuh/rules/01_suppression_rules.xml",
     summary:
-      "Drops automated edge health checks and synthetic uptime monitoring probes from triggering perimeter alarms.",
+      "Drops health checks and uptime monitors.",
     rationale:
-      "The rule matches the configured source and known probe user-agent prefixes. Validate those identifiers against your own traffic. Its modeled contribution is 1,066 daily events.",
-    rawXml: `<rule id="100550" level="0">
-  <decoded_as>json</decoded_as>
-  <field name="source">^cloudflare$|^CLOUDFLARE WAF$</field>
-  <field name="user_agent">^Cloudflare-Health-Checks|^synthetic-probe|^UptimeRobot|^BetterUptime</field>
-  <description>Cloudflare: Silence automated edge health checks and synthetic validation probe loops</description>
-  <group>cloudflare,noise_suppression,synthetic_monitoring,</group>
-</rule>`,
+      "Anyone can fake a user agent, so a request that Cloudflare blocked is never dropped by this rule.",
     tags: ["cloudflare", "noise_suppression", "synthetic_monitoring", "waf"],
     color: {
       bg: "bg-amber-50/50",
@@ -185,6 +151,12 @@ export function RuleOptimizerMatrix({
   const totalNoiseMax = totalBaseline - actionableBase; // 14,096
   const noiseReductionPercent = ((suppressedVolume / totalNoiseMax) * 100).toFixed(1);
 
+  const ruleXml = (rule: SuppressionRule) =>
+    [rule.ruleNumber, rule.companion]
+      .filter((id) => id !== undefined)
+      .map((id) => SHIPPED[id].xml)
+      .join("\n\n");
+
   const handleCopy = async (id: string, text: string) => {
     try {
       await navigator.clipboard.writeText(text);
@@ -211,12 +183,11 @@ export function RuleOptimizerMatrix({
               <Sliders className="h-4 w-4" />
             </span>
             <h3 className="text-lg font-bold text-brand-text-primary tracking-tight">
-              Choose what reaches the queue
+              Choose your filters
             </h3>
           </div>
           <p className="text-xs sm:text-sm text-brand-text-secondary mt-1">
-            Toggle individual detection rules to model their illustrative impact on daily noise and
-            analyst workload.
+            Switch each rule on or off, and open it to read the code.
           </p>
         </div>
 
@@ -227,14 +198,14 @@ export function RuleOptimizerMatrix({
             onClick={onEnableAll}
             className="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 transition-colors"
           >
-            Enable All Rules
+            All on
           </button>
           <button
             type="button"
             onClick={onDisableAll}
             className="rounded-lg border border-rose-300 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-800 hover:bg-rose-100 transition-colors"
           >
-            Disable All Rules
+            All off
           </button>
         </div>
       </div>
@@ -246,18 +217,17 @@ export function RuleOptimizerMatrix({
             <div className="flex items-center gap-2">
               <Layers className="h-4 w-4 text-brand-text-muted" />
               <h4 className="text-xs font-bold uppercase tracking-wider text-brand-text-secondary">
-                Daily queue composition
+                Daily queue
               </h4>
             </div>
             <p className="text-xs text-brand-text-muted">
-              Visual proportional breakdown of suppressed noise, remaining un-tuned noise, and
-              alerts for review.
+              What the filters remove and what is left.
             </p>
           </div>
 
           <div className="flex items-center gap-3">
             <div className="text-right">
-              <span className="text-[11px] text-brand-text-muted block font-mono">
+              <span className="text-xs text-brand-text-muted block font-mono">
                 Current queue:
               </span>
               <span className="font-mono text-sm font-bold text-brand-text-primary">
@@ -265,7 +235,7 @@ export function RuleOptimizerMatrix({
               </span>
             </div>
             <div className="rounded-md border border-brand-border bg-brand-muted px-2.5 py-1 text-center">
-              <span className="block text-[10px] text-brand-text-muted font-mono uppercase">
+              <span className="block text-xs text-brand-text-muted font-mono uppercase">
                 Known noise filtered
               </span>
               <span className="font-mono text-xs font-bold text-emerald-700">
@@ -299,7 +269,7 @@ export function RuleOptimizerMatrix({
               <div
                 style={{ width: `${(remainingNoise / totalBaseline) * 100}%` }}
                 className="h-full bg-rose-400/80 rounded-sm transition-all duration-300 relative group cursor-pointer"
-                title={`Unfiltered Noise: ${remainingNoise.toLocaleString()} alerts/day`}
+                title={`Noise left: ${remainingNoise.toLocaleString()} alerts/day`}
               />
             )}
 
@@ -312,7 +282,7 @@ export function RuleOptimizerMatrix({
           </div>
 
           {/* Bar Legend */}
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1 text-[11px] font-mono text-brand-text-secondary">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1 text-xs font-mono text-brand-text-secondary">
             {SUPPRESSION_RULES.map((rule) => {
               const isActive = activeRules[rule.id];
               return (
@@ -339,7 +309,7 @@ export function RuleOptimizerMatrix({
               <div className="flex items-center gap-1.5">
                 <span className="h-2.5 w-2.5 rounded-sm bg-rose-400" />
                 <span className="text-rose-700 font-medium">
-                  Unfiltered Noise ({remainingNoise.toLocaleString()})
+                  Noise left ({remainingNoise.toLocaleString()})
                 </span>
               </div>
             )}
@@ -401,15 +371,15 @@ export function RuleOptimizerMatrix({
                         Rule ID {rule.ruleNumber}
                       </span>
                       <span
-                        className={`rounded-md px-2 py-0.5 font-mono text-[10px] font-semibold border ${rule.color.pill}`}
+                        className={`rounded-md px-2 py-0.5 font-mono text-xs font-semibold border ${rule.color.pill}`}
                       >
                         {rule.component}
                       </span>
-                      <span className="rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 font-mono text-[10px] text-slate-700">
-                        Level {rule.level} (Suppressed)
+                      <span className="rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 font-mono text-xs text-slate-700">
+                        Level {rule.level}
                       </span>
-                      <span className="text-[11px] font-mono text-brand-text-muted">
-                        Sensor: {rule.sensor}
+                      <span className="text-xs font-mono text-brand-text-muted">
+                        {rule.sensor}
                       </span>
                     </div>
 
@@ -424,8 +394,8 @@ export function RuleOptimizerMatrix({
                 {/* Right Side Impact Metric & Accordion Toggle */}
                 <div className="flex sm:flex-row md:flex-col items-center md:items-end justify-between gap-3 shrink-0 pt-3 md:pt-0 border-t md:border-t-0 border-brand-border">
                   <div className="text-left md:text-right">
-                    <span className="block text-[10px] uppercase font-mono text-brand-text-muted">
-                      Modeled daily impact
+                    <span className="block text-xs uppercase font-mono text-brand-text-muted">
+                      Example volume
                     </span>
                     <div className="flex items-baseline gap-1.5 md:justify-end">
                       <span
@@ -447,7 +417,7 @@ export function RuleOptimizerMatrix({
                     className="inline-flex items-center gap-1.5 rounded-md border border-brand-border bg-white px-3 py-1.5 text-xs font-medium text-brand-text-secondary hover:text-brand-text-primary hover:bg-slate-50 transition-colors shadow-subtle"
                   >
                     <FileCode className="h-3.5 w-3.5 text-blue-600" />
-                    <span>{isExpanded ? "Hide XML Code" : "Inspect Rule XML"}</span>
+                    <span>{isExpanded ? "Hide the rule" : "Show the rule"}</span>
                     {isExpanded ? (
                       <ChevronUp className="h-3.5 w-3.5 text-brand-text-muted" />
                     ) : (
@@ -472,7 +442,7 @@ export function RuleOptimizerMatrix({
                       <div className="flex items-center gap-2">
                         <Info className="h-4 w-4 text-blue-700 shrink-0" />
                         <span className="font-mono text-xs font-bold text-blue-900 uppercase tracking-wide">
-                          Detection Engineering Rationale
+                          Why it is safe
                         </span>
                       </div>
                       <p className="text-xs text-blue-950/85 leading-relaxed pl-6">
@@ -486,14 +456,14 @@ export function RuleOptimizerMatrix({
                       <div className="flex items-center justify-between px-4 py-2 bg-slate-950/80 border-b border-slate-800">
                         <div className="flex items-center gap-2">
                           <FileCode className="h-3.5 w-3.5 text-emerald-400" />
-                          <span className="font-mono text-[11px] text-slate-300">
-                            {rule.xmlPath}
+                          <span className="font-mono text-xs text-slate-300">
+                            {SHIPPED[rule.ruleNumber].file}
                           </span>
                         </div>
                         <button
                           type="button"
-                          onClick={() => handleCopy(rule.id, rule.rawXml)}
-                          className="flex items-center gap-1.5 rounded bg-slate-800 hover:bg-slate-700 px-2 py-1 text-[11px] font-mono text-slate-200 transition-colors"
+                          onClick={() => handleCopy(rule.id, ruleXml(rule))}
+                          className="flex items-center gap-1.5 rounded bg-slate-800 hover:bg-slate-700 px-2 py-1 text-xs font-mono text-slate-200 transition-colors"
                         >
                           {copiedId === rule.id ? (
                             <>
@@ -503,7 +473,7 @@ export function RuleOptimizerMatrix({
                           ) : (
                             <>
                               <Copy className="h-3 w-3 text-slate-400" />
-                              <span>Copy XML</span>
+                              <span>Copy</span>
                             </>
                           )}
                         </button>
@@ -511,19 +481,19 @@ export function RuleOptimizerMatrix({
 
                       {/* Code Body */}
                       <pre className="p-4 font-mono text-xs text-emerald-300 overflow-x-auto leading-relaxed">
-                        <code>{rule.rawXml}</code>
+                        <code>{ruleXml(rule)}</code>
                       </pre>
                     </div>
 
                     {/* Rule Parameter Badges */}
                     <div className="flex flex-wrap items-center gap-2 pt-1">
-                      <span className="text-[11px] font-mono text-brand-text-muted">
+                      <span className="text-xs font-mono text-brand-text-muted">
                         Rule Groups:
                       </span>
                       {rule.tags.map((tag) => (
                         <span
                           key={tag}
-                          className="rounded bg-white px-2 py-0.5 font-mono text-[10px] text-slate-700 border border-slate-200 shadow-subtle"
+                          className="rounded bg-white px-2 py-0.5 font-mono text-xs text-slate-700 border border-slate-200 shadow-subtle"
                         >
                           {tag}
                         </span>

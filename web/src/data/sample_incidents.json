@@ -1,0 +1,413 @@
+[
+  {
+    "key": "blocklist",
+    "event": "{\"timestamp\":\"2026-12-20T10:00:00.000000+0000\",\"flow_id\":1098231,\"in_iface\":\"enp2s0\",\"event_type\":\"alert\",\"src_ip\":\"203.0.113.45\",\"src_port\":49181,\"dest_ip\":\"10.240.0.10\",\"dest_port\":443,\"proto\":\"TCP\",\"alert\":{\"action\":\"allowed\",\"gid\":1,\"signature_id\":1000001,\"rev\":1,\"signature\":\"ET DROP Dshield Block Listed Source group 1\",\"category\":\"Misc Attack\",\"severity\":2}}",
+    "alert": {
+      "timestamp": "2026-12-20T10:00:00.000+0000",
+      "rule": {
+        "level": 10,
+        "description": "Suricata: traffic involving a blocklisted address - ET DROP Dshield Block Listed Source group 1",
+        "id": "110001",
+        "mitre": {
+          "id": [
+            "T1595"
+          ],
+          "tactic": [
+            "Reconnaissance"
+          ],
+          "technique": [
+            "Active Scanning"
+          ]
+        },
+        "firedtimes": 1,
+        "mail": false,
+        "groups": [
+          "blusoc",
+          "detection",
+          "suricata",
+          "threat_intel",
+          "blocklist"
+        ]
+      },
+      "agent": {
+        "id": "000",
+        "name": "wazuh-server"
+      },
+      "manager": {
+        "name": "wazuh-server"
+      },
+      "id": "1797760800.1001",
+      "full_log": "{\"timestamp\":\"2026-12-20T10:00:00.000000+0000\",\"flow_id\":1098231,\"in_iface\":\"enp2s0\",\"event_type\":\"alert\",\"src_ip\":\"203.0.113.45\",\"src_port\":49181,\"dest_ip\":\"10.240.0.10\",\"dest_port\":443,\"proto\":\"TCP\",\"alert\":{\"action\":\"allowed\",\"gid\":1,\"signature_id\":1000001,\"rev\":1,\"signature\":\"ET DROP Dshield Block Listed Source group 1\",\"category\":\"Misc Attack\",\"severity\":2}}",
+      "decoder": {
+        "name": "json"
+      },
+      "data": {
+        "timestamp": "2026-12-20T10:00:00.000000+0000",
+        "flow_id": "1098231",
+        "in_iface": "enp2s0",
+        "event_type": "alert",
+        "src_ip": "203.0.113.45",
+        "src_port": "49181",
+        "dest_ip": "10.240.0.10",
+        "dest_port": "443",
+        "proto": "TCP",
+        "alert": {
+          "action": "allowed",
+          "gid": "1",
+          "signature_id": "1000001",
+          "rev": "1",
+          "signature": "ET DROP Dshield Block Listed Source group 1",
+          "category": "Misc Attack",
+          "severity": "2"
+        }
+      },
+      "location": "/var/log/suricata/eve.json"
+    },
+    "iris": {
+      "alert_title": "[Wazuh L10] ET DROP Dshield Block Listed Source group 1 on wazuh-server",
+      "alert_description": "Alert Rule ID: 110001 (Level 10)\nSignature: ET DROP Dshield Block Listed Source group 1 (SID: 1000001)\nReporting Sensor: wazuh-server (Unknown)\nSource: 203.0.113.45 port 49181\nDestination: 10.240.0.10 port 443\n\nLog Payload:\n{\"timestamp\":\"2026-12-20T10:00:00.000000+0000\",\"flow_id\":1098231,\"in_iface\":\"enp2s0\",\"event_type\":\"alert\",\"src_ip\":\"203.0.113.45\",\"src_port\":49181,\"dest_ip\":\"10.240.0.10\",\"dest_port\":443,\"proto\":\"TCP\",\"alert\":{\"action\":\"allowed\",\"gid\":1,\"signature_id\":1000001,\"rev\":1,\"signature\":\"ET DROP Dshield Block Listed Source group 1\",\"category\":\"Misc Attack\",\"severity\":2}}",
+      "alert_source": "Wazuh-BLUSOC",
+      "alert_source_ref": "1797760800.1001",
+      "alert_severity_id": 5,
+      "alert_status_id": 2,
+      "alert_customer_id": 1,
+      "alert_source_event_time": "2026-12-20T10:00:00.000+0000",
+      "alert_tags": "Wazuh,Level-10,T1595",
+      "alert_iocs": [
+        {
+          "ioc_value": "203.0.113.45",
+          "ioc_type_id": 76,
+          "ioc_description": "Source IP"
+        }
+      ],
+      "alert_context": {
+        "wazuh_level": 10,
+        "rule_id": "110001",
+        "agent_name": "wazuh-server",
+        "agent_ip": "Unknown",
+        "src_ip": "203.0.113.45",
+        "dest_ip": "10.240.0.10",
+        "src_port": 49181,
+        "dest_port": 443,
+        "signature": "ET DROP Dshield Block Listed Source group 1",
+        "signature_id": 1000001,
+        "src_geo": {
+          "ip": "203.0.113.45",
+          "is_public": false,
+          "classification": "internal_private",
+          "country": "Internal Network",
+          "country_code": "XX",
+          "city": "Unknown",
+          "asn": "Unknown",
+          "enrichment_source": "not_queried"
+        },
+        "dest_geo": {
+          "ip": "10.240.0.10",
+          "is_public": false,
+          "classification": "internal_private",
+          "country": "Internal Network",
+          "country_code": "XX",
+          "city": "Unknown",
+          "asn": "Unknown",
+          "enrichment_source": "not_queried"
+        },
+        "raw_log_length": 365,
+        "truncated": false
+      }
+    }
+  },
+  {
+    "key": "sign-in",
+    "event": "{\"integration\":\"office365\",\"office365\":{\"CreationTime\":\"2026-12-20T10:00:00\",\"Id\":\"00000000-0000-4000-8000-000000000001\",\"Operation\":\"UserLoginFailed\",\"RecordType\":15,\"ResultStatus\":\"Failed\",\"Version\":1,\"Workload\":\"AzureActiveDirectory\",\"ClientIP\":\"203.0.113.77\",\"UserId\":\"alex@example.com\"}}",
+    "alert": {
+      "timestamp": "2026-12-20T10:00:00.000+0000",
+      "rule": {
+        "level": 10,
+        "description": "Microsoft 365: failed sign-in from outside the known egress proxies",
+        "id": "110080",
+        "mitre": {
+          "id": [
+            "T1110"
+          ],
+          "tactic": [
+            "Credential Access"
+          ],
+          "technique": [
+            "Brute Force"
+          ]
+        },
+        "firedtimes": 1,
+        "mail": false,
+        "groups": [
+          "office365",
+          "proxy_tuning",
+          "office365",
+          "credential_access"
+        ]
+      },
+      "agent": {
+        "id": "000",
+        "name": "wazuh-server"
+      },
+      "manager": {
+        "name": "wazuh-server"
+      },
+      "id": "1797760800.1002",
+      "full_log": "{\"integration\":\"office365\",\"office365\":{\"CreationTime\":\"2026-12-20T10:00:00\",\"Id\":\"00000000-0000-4000-8000-000000000001\",\"Operation\":\"UserLoginFailed\",\"RecordType\":15,\"ResultStatus\":\"Failed\",\"Version\":1,\"Workload\":\"AzureActiveDirectory\",\"ClientIP\":\"203.0.113.77\",\"UserId\":\"alex@example.com\"}}",
+      "decoder": {
+        "name": "json"
+      },
+      "data": {
+        "integration": "office365",
+        "office365": {
+          "CreationTime": "2026-12-20T10:00:00",
+          "Id": "00000000-0000-4000-8000-000000000001",
+          "Operation": "UserLoginFailed",
+          "RecordType": "15",
+          "ResultStatus": "Failed",
+          "Version": "1",
+          "Workload": "AzureActiveDirectory",
+          "ClientIP": "203.0.113.77",
+          "UserId": "alex@example.com"
+        }
+      },
+      "location": "office365"
+    },
+    "iris": {
+      "alert_title": "[Wazuh L10] Microsoft 365: failed sign-in from outside the known egress proxies on wazuh-server",
+      "alert_description": "Alert Rule ID: 110080 (Level 10)\nSignature: Microsoft 365: failed sign-in from outside the known egress proxies (SID: 110080)\nReporting Sensor: wazuh-server (Unknown)\nSource: 203.0.113.77\nDestination: not reported\n\nLog Payload:\n{\"integration\":\"office365\",\"office365\":{\"CreationTime\":\"2026-12-20T10:00:00\",\"Id\":\"00000000-0000-4000-8000-000000000001\",\"Operation\":\"UserLoginFailed\",\"RecordType\":15,\"ResultStatus\":\"Failed\",\"Version\":1,\"Workload\":\"AzureActiveDirectory\",\"ClientIP\":\"203.0.113.77\",\"UserId\":\"alex@example.com\"}}",
+      "alert_source": "Wazuh-BLUSOC",
+      "alert_source_ref": "1797760800.1002",
+      "alert_severity_id": 5,
+      "alert_status_id": 2,
+      "alert_customer_id": 1,
+      "alert_source_event_time": "2026-12-20T10:00:00.000+0000",
+      "alert_tags": "Wazuh,Level-10,T1110",
+      "alert_iocs": [
+        {
+          "ioc_value": "203.0.113.77",
+          "ioc_type_id": 76,
+          "ioc_description": "Source IP"
+        }
+      ],
+      "alert_context": {
+        "wazuh_level": 10,
+        "rule_id": "110080",
+        "agent_name": "wazuh-server",
+        "agent_ip": "Unknown",
+        "src_ip": "203.0.113.77",
+        "dest_ip": null,
+        "src_port": null,
+        "dest_port": null,
+        "signature": "Microsoft 365: failed sign-in from outside the known egress proxies",
+        "signature_id": 110080,
+        "src_geo": {
+          "ip": "203.0.113.77",
+          "is_public": false,
+          "classification": "internal_private",
+          "country": "Internal Network",
+          "country_code": "XX",
+          "city": "Unknown",
+          "asn": "Unknown",
+          "enrichment_source": "not_queried"
+        },
+        "dest_geo": {
+          "ip": null,
+          "is_public": false,
+          "classification": "unknown",
+          "country": "Unknown",
+          "country_code": "XX",
+          "city": "Unknown",
+          "asn": "Unknown",
+          "enrichment_source": "not_queried"
+        },
+        "raw_log_length": 292,
+        "truncated": false
+      }
+    }
+  },
+  {
+    "key": "rootcheck",
+    "event": "Trojaned version of file '/usr/bin/md5sum' detected. Signature used: 'bash|^/bin/sh|file.h|proc.h|/dev/' (Generic).",
+    "alert": {
+      "timestamp": "2026-12-20T10:00:00.000+0000",
+      "rule": {
+        "level": 12,
+        "description": "Wazuh rootcheck: system binary matches a trojan signature",
+        "id": "100031",
+        "mitre": {
+          "id": [
+            "T1554"
+          ],
+          "tactic": [
+            "Persistence"
+          ],
+          "technique": [
+            "Compromise Client Software Binary"
+          ]
+        },
+        "firedtimes": 1,
+        "mail": true,
+        "groups": [
+          "blusoc",
+          "detection",
+          "rootcheck",
+          "persistence"
+        ]
+      },
+      "agent": {
+        "id": "000",
+        "name": "wazuh-server"
+      },
+      "manager": {
+        "name": "wazuh-server"
+      },
+      "id": "1797760800.1003",
+      "full_log": "Trojaned version of file '/usr/bin/md5sum' detected. Signature used: 'bash|^/bin/sh|file.h|proc.h|/dev/' (Generic).",
+      "decoder": {
+        "name": "rootcheck"
+      },
+      "data": {
+        "title": "Trojaned version of file detected.",
+        "file": "/usr/bin/md5sum"
+      },
+      "location": "rootcheck"
+    },
+    "iris": {
+      "alert_title": "[Wazuh L12] Wazuh rootcheck: system binary matches a trojan signature on wazuh-server",
+      "alert_description": "Alert Rule ID: 100031 (Level 12)\nSignature: Wazuh rootcheck: system binary matches a trojan signature (SID: 100031)\nReporting Sensor: wazuh-server (Unknown)\nSource: not reported\nDestination: not reported\n\nLog Payload:\nTrojaned version of file '/usr/bin/md5sum' detected. Signature used: 'bash|^/bin/sh|file.h|proc.h|/dev/' (Generic).",
+      "alert_source": "Wazuh-BLUSOC",
+      "alert_source_ref": "1797760800.1003",
+      "alert_severity_id": 6,
+      "alert_status_id": 2,
+      "alert_customer_id": 1,
+      "alert_source_event_time": "2026-12-20T10:00:00.000+0000",
+      "alert_tags": "Wazuh,Level-12,T1554",
+      "alert_iocs": [],
+      "alert_context": {
+        "wazuh_level": 12,
+        "rule_id": "100031",
+        "agent_name": "wazuh-server",
+        "agent_ip": "Unknown",
+        "src_ip": null,
+        "dest_ip": null,
+        "src_port": null,
+        "dest_port": null,
+        "signature": "Wazuh rootcheck: system binary matches a trojan signature",
+        "signature_id": 100031,
+        "src_geo": {
+          "ip": null,
+          "is_public": false,
+          "classification": "unknown",
+          "country": "Unknown",
+          "country_code": "XX",
+          "city": "Unknown",
+          "asn": "Unknown",
+          "enrichment_source": "not_queried"
+        },
+        "dest_geo": {
+          "ip": null,
+          "is_public": false,
+          "classification": "unknown",
+          "country": "Unknown",
+          "country_code": "XX",
+          "city": "Unknown",
+          "asn": "Unknown",
+          "enrichment_source": "not_queried"
+        },
+        "raw_log_length": 115,
+        "truncated": false
+      }
+    }
+  },
+  {
+    "key": "sensor",
+    "event": "{\"vendor\":\"CrowdStrike\",\"hostname\":\"corp-endpoint-115\",\"severity\":\"Informational\",\"event_type\":\"containment_status\"}",
+    "alert": {
+      "timestamp": "2026-12-20T10:00:00.000+0000",
+      "rule": {
+        "level": 5,
+        "description": "CrowdStrike: informational, low or medium severity event",
+        "id": "100013",
+        "firedtimes": 1,
+        "mail": false,
+        "groups": [
+          "blusoc",
+          "detection",
+          "crowdstrike",
+          "informational",
+          "sensor_event"
+        ]
+      },
+      "agent": {
+        "id": "000",
+        "name": "wazuh-server"
+      },
+      "manager": {
+        "name": "wazuh-server"
+      },
+      "id": "1797760800.1004",
+      "full_log": "{\"vendor\":\"CrowdStrike\",\"hostname\":\"corp-endpoint-115\",\"severity\":\"Informational\",\"event_type\":\"containment_status\"}",
+      "decoder": {
+        "name": "json"
+      },
+      "data": {
+        "vendor": "CrowdStrike",
+        "hostname": "corp-endpoint-115",
+        "severity": "Informational",
+        "event_type": "containment_status"
+      },
+      "location": "/var/log/crowdstrike.json"
+    },
+    "iris": null
+  },
+  {
+    "key": "proxy",
+    "event": "{\"integration\":\"office365\",\"office365\":{\"CreationTime\":\"2026-12-20T10:00:00\",\"Id\":\"00000000-0000-4000-8000-000000000001\",\"Operation\":\"UserLoggedIn\",\"RecordType\":15,\"ResultStatus\":\"Success\",\"Version\":1,\"Workload\":\"AzureActiveDirectory\",\"ClientIP\":\"198.51.100.14\",\"UserId\":\"alex@example.com\"}}",
+    "alert": {
+      "timestamp": "2026-12-20T10:00:00.000+0000",
+      "rule": {
+        "description": "Microsoft 365: successful sign-in through a known egress proxy",
+        "id": "110078",
+        "firedtimes": 1,
+        "mail": false,
+        "groups": [
+          "office365",
+          "proxy_tuning",
+          "office365",
+          "proxy_tuning",
+          "suppression"
+        ],
+        "level": 0
+      },
+      "agent": {
+        "id": "000",
+        "name": "wazuh-server"
+      },
+      "manager": {
+        "name": "wazuh-server"
+      },
+      "id": "1797760800.1005",
+      "full_log": "{\"integration\":\"office365\",\"office365\":{\"CreationTime\":\"2026-12-20T10:00:00\",\"Id\":\"00000000-0000-4000-8000-000000000001\",\"Operation\":\"UserLoggedIn\",\"RecordType\":15,\"ResultStatus\":\"Success\",\"Version\":1,\"Workload\":\"AzureActiveDirectory\",\"ClientIP\":\"198.51.100.14\",\"UserId\":\"alex@example.com\"}}",
+      "decoder": {
+        "name": "json"
+      },
+      "data": {
+        "integration": "office365",
+        "office365": {
+          "CreationTime": "2026-12-20T10:00:00",
+          "Id": "00000000-0000-4000-8000-000000000001",
+          "Operation": "UserLoggedIn",
+          "RecordType": "15",
+          "ResultStatus": "Success",
+          "Version": "1",
+          "Workload": "AzureActiveDirectory",
+          "ClientIP": "198.51.100.14",
+          "UserId": "alex@example.com"
+        }
+      },
+      "location": "office365"
+    },
+    "iris": null
+  }
+]

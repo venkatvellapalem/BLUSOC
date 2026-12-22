@@ -1,9 +1,9 @@
 {
   "name": "blusoc",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
-  "description": "Open-source detection engineering, integrations, and an interactive security operations showcase",
-  "author": "BLUSOC Engineering Team",
+  "description": "Open-source Wazuh rules, a DFIR-IRIS adapter, and scripts that set both up on one Ubuntu server",
+  "author": "venkatvellapalem",
   "license": "MIT",
   "workspaces": [
     "web"
@@ -20,12 +20,11 @@
     "test:rules": "python detection-engineering/wazuh/tests/validate_rules.py",
     "test:integrations": "python integrations/tests/test_integrations.py",
     "test:deployment": "python deployment/tests/validate_deployment_suite.py",
-    "verify:data": "python scripts/verify_data.py",
     "verify:docs": "python scripts/verify_docs.py",
     "verify:sanitization": "python scripts/audit_repository_sanitization.py",
-    "verify:all": "npm run lint && npm run typecheck && npm run data:check && npm run test:web-model && npm run test:rules && npm run test:integrations && npm run test:deployment && npm run verify:data && npm run verify:docs && npm run verify:sanitization && npm run build",
-    "data:check": "node scripts/sync_web_data.mjs",
-    "data:sync": "node scripts/sync_web_data.mjs --write",
+    "verify:all": "npm run lint && npm run typecheck && npm run data:check && npm run test:web-model && npm run test:rules && npm run test:integrations && npm run test:deployment && npm run verify:docs && npm run verify:sanitization && npm run build",
+    "data:check": "python scripts/site_data.py",
+    "data:sync": "python scripts/site_data.py --write",
     "deploy:plan": "bash deployment/deploy.sh --dry-run",
     "deploy:check": "python deployment/config.py check",
     "deploy:soc": "bash deployment/deploy.sh",
