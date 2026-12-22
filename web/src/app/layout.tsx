@@ -20,9 +20,13 @@ const jetbrainsMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "BLUSOC | Cut through the noise",
+  metadataBase: new URL("https://blusoc.vercel.app"),
+  title: { default: "BLUSOC | Wazuh alerts, without the noise", template: "%s | BLUSOC" },
   description:
-    "Explore how security alerts become meaningful signals. Interactive detection and response demos, open-source Wazuh rules, and practical deployment guides.",
+    "Open-source Wazuh rules that filter known noise, an adapter that opens the alerts that matter in DFIR-IRIS, and an installer for Ubuntu.",
+  alternates: { canonical: "./" },
+  openGraph: { type: "website", siteName: "BLUSOC" },
+  twitter: { card: "summary_large_image" },
   keywords: [
     "SOC",
     "Detection Engineering",

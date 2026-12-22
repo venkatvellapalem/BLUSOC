@@ -32,10 +32,10 @@ export default function FatigueLabPage() {
     <div className="min-h-screen bg-brand-canvas pb-16">
       <div className="site-container space-y-8">
         <PageIntro
-          title="Less noise. More room to think."
-          description="Turn suppression rules on and off to see how a busy alert queue changes. Volumes, response times, and capacity estimates are illustrative model outputs, not live measurements."
+          title="How much noise can a rule remove?"
+          description="Switch the filters on and off and watch the queue change. The rules are real. The alert volumes and response times are example numbers, not measurements."
           breadcrumb="Fatigue lab"
-          status="Interactive tuning model"
+          status="Example numbers"
         />
         <BeforeAfterToggle
           mode={mode}
@@ -55,8 +55,7 @@ export default function FatigueLabPage() {
         />
         <div className="flex flex-col gap-3 border-t border-brand-border pt-6 text-xs leading-relaxed text-brand-text-secondary sm:flex-row sm:items-center sm:justify-between">
           <p>
-            The model preserves 180 threat signals and four residual benign alerts when all
-            known-noise filters are enabled.
+            With every filter on, 184 alerts remain: 180 worth a look and 4 harmless ones.
           </p>
           <a
             className="button-text shrink-0"
@@ -64,7 +63,7 @@ export default function FatigueLabPage() {
             target="_blank"
             rel="noreferrer"
           >
-            Inspect the actual rules <ArrowUpRight size={15} aria-hidden="true" />
+            See all the rules <ArrowUpRight size={15} aria-hidden="true" />
           </a>
         </div>
       </div>

@@ -1,296 +1,109 @@
-# BLUSOC Incident Response Playbook & Standard Operating Procedures
+# Incident response playbook
 
-> Reference procedures: adapt these response targets and approval thresholds to your organization. The deployment suite does not install notification or containment automation, and the status monitor does not synchronize case state back to Wazuh.
+What to check when one of BLUSOC's rules opens an alert in DFIR-IRIS. Treat it as a starting point: adjust the steps, approvals, and response times to your organization.
 
+BLUSOC opens alerts. It does not block addresses, isolate machines, or reset accounts. Every containment step below is a decision for a person.
 
-This document defines the Tier-1 and Tier-2 Standard Operating Procedures (SOPs) for the BLUSOC Security Operations Center. It establishes systematic triage workflows, investigation checklists, automated containment thresholds, and case closure standards for alerts ingested into DFIR-IRIS.
+## Severity
 
----
+The adapter sets the IRIS severity from the Wazuh rule level. The supplied configuration sends level 6 and above.
 
-## 1. Operational Framework & Severity SLA Matrix
+| Wazuh level | IRIS severity | Suggested order |
+| --- | --- | --- |
+| 12 and above | Critical | Look now |
+| 9 to 11 | High | Next in the queue |
+| 6 to 8 | Medium | The same working day |
+| 3 to 5 | Low | Stays in Wazuh; not sent to IRIS |
+| 0 | None | Filtered; no alert is raised |
 
-Every alert forwarded to DFIR-IRIS is categorized according to the BLUSOC Threat Taxonomy and assigned a response Service Level Agreement (SLA).
+## Blocklisted address
 
-```
-+-----------------------------------------------------------------------------------+
-|                         INCIDENT SEVERITY & RESPONSE SLA MATRIX                   |
-+----------+---------------+----------------+----------+----------------------------+
-| Severity | IRIS Level    | Wazuh Range    | Max SLA  | Escalation Boundary        |
-+----------+---------------+----------------+----------+----------------------------+
-| Level 6  | EMERGENCY     | Level 15 to 16 | 5 mins   | Immediate Incident Lead    |
-| Level 5  | CRITICAL      | Level 12 to 14 | 15 mins  | Tier-2 / Threat Engineer   |
-| Level 4  | HIGH          | Level 9 to 11  | 30 mins  | Tier-2 Review              |
-| Level 3  | MEDIUM        | Level 7 to 8   | 120 mins | Tier-1 Queue               |
-| Level 2  | LOW           | Level 4 to 6   | 8 hours  | Daily Batch Review         |
-| Level 1  | INFORMATIONAL | Level 0 to 3   | 24 hours | Automated Digest           |
-+----------+---------------+----------------+----------+----------------------------+
-```
+**Rule 110001, level 10.** Suricata saw traffic involving an address on an Emerging Threats DROP or CINS list.
 
-### Tier Division of Responsibilities
-- **Tier-1 Security Analysts**: Initial queue triage, IOC reputation validation, false-positive elimination, initial user contact, and preliminary ticket annotation in DFIR-IRIS.
-- **Tier-2 Security Engineers**: In-depth malware reverse engineering, packet capture analysis, process tree timeline reconstruction, host containment authorization, and detection rule tuning.
-- **Incident Commander / Lead**: Enterprise-wide containment decisions, business impact communications, external forensics engagement, and post-incident reviews (PIR).
+1. Check the direction. An inbound probe is common. An outbound connection from one of your machines is more serious.
+2. Check your firewall log. Was the connection dropped, or did it complete?
+3. If it completed, find out what listens on that port and what it returned.
+4. Search Wazuh for other events from the same address in the last 24 hours.
 
----
+**Contain:** if your firewall allowed traffic that it should not have, block the address and fix the rule that let it in.
 
-## 2. SOP 1: Threat Intelligence & Reputation Blocklist Detections
+**Close when** the connection was dropped, or when you have confirmed that the target did not respond in a harmful way.
 
-### 2.1 Trigger Conditions & Context
-- **SIEM Rules**: Rule 86601 (Level 10), Suricata DPI matches against ET DROP, Spamhaus DROP, or CINS Active Threat feeds.
-- **Target Assets**: Perimeter interfaces (`10.240.0.1`), Ingress gateways (`10.240.0.10`), or edge forwarders.
-- **MITRE ATT&CK**: T1071 (Application Layer Protocol), T1595 (Active Scanning).
+## Possible remote code execution or web attack
 
-### 2.2 Triage Workflow & Investigation Checklist
+**Rule 100400, level 12.** Suricata saw a signature for code execution, or a response that looks like command output.
+**Rule 100800, level 10.** Cloudflare blocked a request.
 
-```
-                      Suricata Alert 86601 Triggered
-                                    |
-                                    v
-                     [Step 1: Check Connection State]
-                                    |
-            +-----------------------+-----------------------+
-            |                                               |
-      TCP SYN Dropped                               TCP ESTABLISHED
-            |                                               |
-            v                                               v
-  Benign Perimeter Scan                           Potential Intrusion
-  - Confirm firewall blocked                      - Identify internal dest IP
-  - Check GeoIP & ASN                             - Inspect target service & port
-  - Validate no response byte                     - Check application access logs
-            |                                               |
-            v                                               v
-   Close Ticket in IRIS                           [Escalate to Tier-2]
-   Verdict: Benign True Positive                  Execute Host Isolation
-```
+1. Read the log payload in the IRIS alert. The adapter keeps the first 4,000 characters.
+2. For rule 100800, Cloudflare already stopped the request. Check that the same address did not reach your server another way.
+3. For rule 100400, check the web server log for the request and its response code. A success code does not prove a compromise, and an error code does not rule one out.
+4. On the server, look for a shell started by the web server account and for recently created files:
 
-#### Investigation Steps
-1. **Verify Connection State in Firewall Logs**:
-   - Query `/var/log/blusoc/perimeter.log` for matching source IP.
-   - Confirm whether the session was terminated by edge firewall rules (`ACTION: DROP`) or established a full TCP 3-way handshake (`STATE: ESTABLISHED`).
-2. **Evaluate Payload Content**:
-   - Inspect the 4000-character payload buffer in DFIR-IRIS.
-   - Look for automated scanner patterns (e.g., Shodan, Censys, masscan banners) versus weaponized payloads targeting perimeter daemons.
-3. **Correlate Across Sensors**:
-   - Search the Wazuh Manager for additional hits from the same source IP across all subnets (`10.240.0.0/16`) in the past 24 hours.
+   ```bash
+   ps -eo user,pid,ppid,lstart,cmd --forest | grep -E 'www-data|nginx|apache'
+   find /var/www -type f -mmin -60 -ls
+   ```
 
-### 2.3 Containment Triggers & Action Plan
-- **Trigger**: Source IP completed a TCP handshake to an internal service or sent request bytes beyond standard probing.
-- **Action 1 (Edge Block)**: Inject source IP into the border firewall dynamic blocklist via API or CrowdSec ban command:
-  ```bash
-  cscli decisions add --ip <ATTACKER_IP> --duration 72h --reason "ET DROP / CINS confirmed attack"
-  ```
-- **Action 2 (Internal Host Review)**: If destination asset is a production server, initiate port verification to ensure the target port was not listening or accepting unauthorized traffic.
+**Contain:** isolate the server with your endpoint tool, hypervisor, or cloud firewall so that you keep access for investigation. Copy evidence and record its SHA-256 hash before you clean anything. Replace every credential stored on the server.
 
-### 2.4 DFIR-IRIS Case Closure Criteria
-- If dropped by edge firewall with zero bytes exchanged: Close case with verdict `True Positive - Benign Scan`.
-- If packet reached listening internal service without exploitation: Close case with verdict `True Positive - Blocked by Secondary Control`. Tag source IP as IOC.
+**Close when** you can show that the request failed. Otherwise open a case.
 
----
+## Changed system binary
 
-## 3. SOP 2: Remote Code Execution & Web Exploit Chains
+**Rule 100031, level 12.** Wazuh rootcheck found a system binary that matches a trojan signature. False positives are common after package updates.
 
-### 3.1 Trigger Conditions & Context
-- **SIEM Rules**: Rule 100400 (Level 12 - Critical: GPL Apache/PHP RCE attempt), Rule 100800 (Level 10 - Cloudflare WAF block).
-- **Target Assets**: `corp-linux-02` (`10.240.0.211`), `corp-gateway-01` (`10.240.0.10`).
-- **MITRE ATT&CK**: T1190 (Exploit Public-Facing Application), T1059.004 (Unix Shell), T1059.001 (PowerShell).
+1. Compare the file with its package. No output means that the file is unchanged:
 
-### 3.2 Triage Workflow & Investigation Checklist
+   ```bash
+   dpkg -S /usr/bin/FILE      # Which package owns it?
+   dpkg -V PACKAGE            # Debian and Ubuntu
+   rpm -V PACKAGE             # Red Hat family
+   ```
 
-```
-                      Wazuh Alert 100400 Triggered (L12)
-                                    |
-                                    v
-                     [Step 1: Inspect 4000-char Buffer]
-                                    |
-            +-----------------------+-----------------------+
-            |                                               |
-      HTTP Status 403/404/500                         HTTP Status 200 OK
-            |                                               |
-            v                                               v
-  Exploit Attempt Failed                         CRITICAL: Active Compromise
-  - Verify server error code                     - Check for spawned child shell
-  - Confirm file write blocked                   - Isolate target host immediately
-  - Verify payload not interpreted               - Forensically preserve memory/disk
-            |                                               |
-            v                                               v
-   Close Ticket in IRIS                           Tier-2 Incident Response
-   Verdict: True Positive - Defended              Full Forensic Timeline
+2. Check the package manager log for an update at that time.
+3. If the file differs with no matching update, record its hash and look it up. Do not upload the file itself to a public service if it could contain private data.
+
+**Contain:** if you cannot explain the change, treat the machine as compromised. Isolate it, keep a disk image, and rebuild it from a trusted source.
+
+**Close when** the package check is clean, or an update explains the change.
+
+## Failed Microsoft 365 sign-in
+
+**Rule 110080, level 10.** A sign-in failed from an address outside your known proxies. A single failure is often a typing mistake or someone working from home.
+
+1. Look for a pattern: many accounts from one address suggests password spraying; one account from many addresses suggests a targeted attack.
+2. Check whether any sign-in from the same address succeeded, and whether it passed multi-factor authentication.
+3. If one succeeded and the user does not recognize it, review what happened next: new inbox rules (`New-InboxRule`), app consent, and unusual mail access.
+
+**Contain:** revoke the user's sessions, reset the password, and check their multi-factor methods. With Microsoft Graph PowerShell and Exchange Online PowerShell:
+
+```powershell
+Revoke-MgUserSignInSession -UserId user@example.com
+Get-InboxRule -Mailbox user@example.com | Select-Object Name, Enabled, ForwardTo, RedirectTo, DeleteMessage
+# Disable a suspicious rule first. That keeps it as evidence.
+Disable-InboxRule -Mailbox user@example.com -Identity "RULE NAME"
 ```
 
-#### Investigation Steps
-1. **Inspect Full Decoded Payload**:
-   - Access the DFIR-IRIS alert and open `alert_raw_content`.
-   - Extract the full request URI, HTTP POST body, user-agent, and encoded command string.
-   - De-obfuscate any Base64 strings, hex encodings, or PowerShell commands.
-2. **Inspect Web Server Response & Access Logs**:
-   - Check Nginx/Apache logs on target host:
-     ```bash
-     grep -E "<ATTACKER_IP>" /var/log/nginx/access.log | tail -n 20
-     ```
-   - Check HTTP response status code. A status of `200 OK` on a file upload or command execution endpoint indicates high probability of compromise.
-3. **Inspect Process Parentage on Target Host**:
-   - Check if the web server process (`www-data`, `nginx`, `httpd`) spawned shell interpreters (`/bin/sh`, `/bin/bash`, `powershell.exe`, `cmd.exe`):
-     ```bash
-     ps -ef --forest | grep -E "www-data|nginx"
-     ```
-4. **Inspect Web Root for Newly Created Files**:
-   - Review recent file creations in application upload directories:
-     ```bash
-     find /var/www/ -type f -mmin -60 -ls
-     ```
+**Close when** no sign-in succeeded, or the account is secured and its owner has confirmed recent activity.
 
-### 3.3 Containment Triggers & Action Plan
-- **Trigger**: HTTP 200 response with suspicious uploaded file, or web server process spawning a shell interpreter.
-- **Action 1 (Immediate Host Network Isolation)**:
-  Apply local iptables drop rule or issue EDR network isolation:
-  ```bash
-  iptables -I INPUT 1 -s 0.0.0.0/0 -j DROP
-  iptables -I INPUT 2 -s 10.240.1.10 -j ACCEPT # Preserve SIEM connectivity
-  ```
-- **Action 2 (Artifact Preservation)**:
-  Copy volatile web shell files to `/opt/blusoc/evidence/` with SHA-256 calculation before remediation.
-- **Action 3 (Credential Rotation)**:
-  Rotate all database credentials and application API keys stored on the compromised host.
+If this rule is too noisy for you, replace the example proxy addresses first. They are placeholders.
 
-### 3.4 DFIR-IRIS Case Closure Criteria
-- If attack was blocked with 403/500 error code and no files created: Close case with verdict `True Positive - Malicious (Defended)`.
-- If active web shell was executed: Do NOT close. Escalate to formal Major Incident Case. Attach forensic memory dump hash, process tree diagram, and remediation validation report.
+## CrowdStrike detection
 
----
+**Rule 100011, level 8.** High or critical severity detection.
+**Rule 100019, level 8.** Possible lateral movement.
 
-## 4. SOP 3: Network Reconnaissance & Host Discovery
+1. Open the detection in the Falcon console. It has the process tree and shows whether Falcon already blocked the activity.
+2. Check the user and the machine. Was this planned admin work?
+3. For lateral movement, check the destination machine too.
 
-### 4.1 Trigger Conditions & Context
-- **SIEM Rules**: Rule 100450 (Level 7 - Aggressive port scan), Rule 100031 (Level 12 - Wazuh Rootcheck: Trojaned binary detected).
-- **Target Assets**: Any host in Secure Core (`10.240.1.0/24`) or Perimeter DMZ (`10.240.0.0/24`).
-- **MITRE ATT&CK**: T1595 (Active Scanning), T1046 (Network Service Discovery), T1068 (Privilege Escalation).
+**Contain:** use network containment in Falcon if the activity was not blocked and you cannot explain it.
 
-### 4.2 Triage Workflow & Investigation Checklist
+## Closing an alert
 
-#### Investigation Steps for Port Scanning
-1. **Identify Source Subnet**:
-   - External Internet Source: Normal internet background radiation. Confirm edge firewall dropped unsolicited SYN packets.
-   - Internal Subnet Source (`10.240.0.0/16`): **Critical Incident**. An internal host conducting horizontal port scans signifies active adversary lateral movement or malware worm propagation.
-2. **Analyze Port Scan Characteristics**:
-   - Scan velocity: Number of SYN packets per second.
-   - Targeted ports: Standard admin ports (22, 3389, 445) indicate lateral movement; specific service ports (8080, 5432, 6379) indicate database/service discovery.
+Before you close an alert in IRIS, record:
 
-#### Investigation Steps for Rootcheck Trojan Alerts
-1. **Verify Binary Integrity via Package Manager**:
-   - Run cryptographic verification against official repository signatures:
-     ```bash
-     # On Debian/Ubuntu:
-     dpkg -V <PACKAGE_NAME>
-     # On RHEL/CentOS:
-     rpm -V <PACKAGE_NAME>
-     ```
-2. **Check Hash Against Threat Feeds**:
-   - Calculate SHA-256 of the flagged binary:
-     ```bash
-     sha256sum /bin/<BINARY_NAME>
-     ```
-   - Compare hash against VirusTotal, Circl, or internal MISP database.
-3. **Inspect Process Execution History**:
-   - Query Wazuh FIM logs to identify which user or process modified the binary and at what timestamp.
-
-### 4.3 Containment Triggers & Action Plan
-- **Trigger (Internal Scan)**: Internal host scanning corporate subnets.
-  - Action: Immediately revoke 802.1X network access / isolate endpoint in CrowdStrike Falcon console.
-- **Trigger (Trojaned Binary)**: Binary failed package verification and exhibits non-standard hash.
-  - Action: Isolate host, dump memory image via LiME or WinPmem, and schedule reimaging from clean golden image.
-
-### 4.4 DFIR-IRIS Case Closure Criteria
-- External scan dropped: Close case with `True Positive - Benign`.
-- Internal scan or confirmed rootkit: Complete incident remediation form in IRIS, document root cause, and verify host reimaging.
-
----
-
-## 5. SOP 4: Identity & Credential Stuffing
-
-### 5.1 Trigger Conditions & Context
-- **SIEM Rules**: Rule 91580 (Level 10 - Office 365 anomalous login from untrusted foreign ASN), Rule 91578 (Proxy allowlist comparison).
-- **Target Assets**: Cloud identity tenant (`blusoc.internal`), Azure AD / Entra ID, Microsoft 365.
-- **MITRE ATT&CK**: T1078 (Valid Accounts), T1110 (Brute Force / Password Spraying).
-
-### 5.2 Triage Workflow & Investigation Checklist
-
-```
-                    Office 365 Alert 91580 Triggered
-                                    |
-                                    v
-               [Step 1: Compare Source IP Against Proxies]
-                                    |
-            +-----------------------+-----------------------+
-            |                                               |
-      IP matches 198.51.100.14                        IP from Foreign ASN
-      or 198.51.100.242                                     |
-            |                                               v
-            v                                [Step 2: Check Login Result]
-    Corporate Egress Proxy                                  |
-    - Rule 91578 handles at Level 0         +---------------+---------------+
-    - False positive eliminated             |                               |
-                                      Failed Login                    Success (200)
-                                            |                               |
-                                            v                               v
-                                    Credential Spraying             ACCOUNT TAKEOVER
-                                    - Multi-account attack?         - Revoke tokens
-                                    - Enforce tenant block          - Force reset
-                                                                    - Audit mailbox
-```
-
-#### Investigation Steps
-1. **Exclude Corporate Egress Gateways**:
-   - Confirm source IP is NOT `198.51.100.14` or `198.51.100.242`. If it matches, verify if user agent is corporate managed browser.
-2. **Evaluate Sign-In Result & Risk Level**:
-   - Check `office365.ResultStatus`: `Failure` vs `Success`.
-   - If `Failure`: Review failure code (e.g., `50126` Invalid Credentials, `50074` MFA Required).
-   - If `Success`: Check whether MFA was satisfied, bypassed, or prompted.
-3. **Audit User Activity Following Successful Login**:
-   - Query Office 365 audit log for operations executed within 60 minutes after login:
-     - `MailItemsAccessed`: High volume of message reads/syncs.
-     - `New-InboxRule`: Creation of email forwarding or deletion rules (adversary hiding communications).
-     - `ConsentToApplication`: Third-party OAuth app authorization.
-
-### 5.3 Containment Triggers & Action Plan
-- **Trigger**: Successful login from foreign ASN without corporate proxy presence, followed by suspicious mailbox actions.
-- **Action 1 (Immediate Session Revocation)**:
-  Revoke all active refresh tokens and OAuth sessions for the compromised user account:
-  ```powershell
-  # Azure AD PowerShell
-  Revoke-AzureADUserAllRefreshToken -ObjectId <USER_OBJECT_ID>
-  ```
-- **Action 2 (Account Password Reset)**:
-  Reset password and require immediate MFA re-registration.
-- **Action 3 (Inbox Rule Audit & Purge)**:
-  Inspect and delete malicious inbox forwarding rules:
-  ```powershell
-  Get-InboxRule -Mailbox <USER_UPN> | Where-Object { $_.ForwardTo -ne $null } | Remove-InboxRule
-  ```
-
-### 5.4 DFIR-IRIS Case Closure Criteria
-- Password spray with zero successful logins: Close case with verdict `True Positive - Defended`.
-- Account takeover resolved: Close case only after user confirms password reset, inbox rules are cleaned, and 24 hours of normal login telemetry is verified.
-
----
-
-## 6. Universal DFIR-IRIS Case Closure Standards
-
-Every ticket closed in DFIR-IRIS must meet five mandatory quality criteria:
-
-1. **Classification Verdict**: Must be explicitly set to one of:
-   - `True Positive - Malicious (Defended)`
-   - `True Positive - Benign Activity`
-   - `True Positive - Compromise Remediated`
-   - `False Positive - Rule Tuning Required`
-2. **Attached Evidence**:
-   - Raw event JSON payload from the 4000-character buffer.
-   - Proof of firewall drop, process termination, or user account reset.
-3. **IOC Extraction**: All external attacking IPs, weaponized domain names, and file hashes must be added to the IRIS IOC tab for automated threat feed indexing.
-4. **Analyst Notes**: Clear, concise narrative explaining the what, why, and how of the investigation.
-5. **Detection Tuning Recommendation**: If the alert is marked False Positive, the analyst must file a tuning request with proposed XML rule adjustments.
-
----
-
-## 7. Summary
-
-By adhering strictly to these playbooks, BLUSOC operations staff maintain an average MTTR of 8 minutes, ensure complete forensic preservation of adversary telemetry, and eliminate false positives before they cause analyst burnout.
+- **What it was:** a real attack that failed, a real attack that needed action, expected activity, or a false positive.
+- **How you know:** the log lines, command output, or person that confirmed it.
+- **What changed:** anything you blocked, reset, or rebuilt.
+- **What to tune:** if it was noise, propose a narrow rule change with a test event. See the [worked example](../detection-engineering/docs/alert_fatigue_study.md).

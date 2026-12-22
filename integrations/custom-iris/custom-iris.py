@@ -99,6 +99,17 @@ def is_public_ip(ip_str: str) -> bool:
         return False
 
 
+def strip_port(address: Any) -> Optional[str]:
+    """Microsoft 365 may report ClientIP as 203.0.113.7:443 or [2001:db8::7]:443."""
+    if not isinstance(address, str) or not address:
+        return None
+    try:
+        ipaddress.ip_address(address)
+        return address
+    except ValueError:
+        return address.rpartition(":")[0].strip("[]") or address
+
+
 def enrich_ip(ip_str: Optional[str]) -> Dict[str, Any]:
     """Classify the address without inventing GeoIP or reputation results."""
     clean = ip_str.strip() if isinstance(ip_str, str) else None
@@ -115,6 +126,12 @@ def enrich_ip(ip_str: Optional[str]) -> Dict[str, Any]:
     }
 
 
+def format_endpoint(address: Optional[str], port: Optional[int]) -> str:
+    if not address:
+        return "not reported"
+    return f"{address} port {port}" if port else address
+
+
 def extract_telemetry_fields(alert_data: Dict[str, Any]) -> Dict[str, Any]:
     """
     Extracts core network and signature fields from nested Wazuh alert structures.
@@ -124,10 +141,13 @@ def extract_telemetry_fields(alert_data: Dict[str, Any]) -> Dict[str, Any]:
     if not isinstance(data_block, dict):
         data_block = {}
 
+    office365 = data_block.get("office365")
     src_ip = (
         data_block.get("src_ip")
         or data_block.get("srcip")
         or data_block.get("source_ip")
+        or data_block.get("client_ip")
+        or strip_port(office365.get("ClientIP") if isinstance(office365, dict) else None)
         or alert_data.get("src_ip")
     )
     dest_ip = (
@@ -251,8 +271,8 @@ def build_iris_payload(
         f"Alert Rule ID: {rule_id} (Level {wazuh_level})",
         f"Signature: {signature} (SID: {signature_id})",
         f"Reporting Sensor: {agent_name} ({agent_ip})",
-        f"Source: {src_ip or 'N/A'}:{src_port or 'N/A'} (Country: {src_geo['country']}, ASN: {src_geo['asn']})",
-        f"Destination: {dest_ip or 'N/A'}:{dest_port or 'N/A'} (Internal Subnet: {not dest_geo['is_public']})",
+        f"Source: {format_endpoint(src_ip, src_port)}",
+        f"Destination: {format_endpoint(dest_ip, dest_port)}",
         "",
         "Log Payload:",
         truncated_raw_log,

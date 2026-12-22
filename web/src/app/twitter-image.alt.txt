@@ -1,0 +1,1 @@
+BLUSOC: Wazuh filters the noise, the adapter sets the severity, and DFIR-IRIS opens the alert

@@ -1,13 +1,13 @@
 # Architecture
 
-BLUSOC has two deliberately separate runtime boundaries: a public educational showcase and a server-side detection and case-management reference stack.
+BLUSOC has two separate parts: a server stack that filters Wazuh alerts and opens the rest in DFIR-IRIS, and a public website that explains it.
 
 ## What runs today
 
 ```mermaid
 flowchart LR
-  subgraph Showcase["Public showcase · independent deployment"]
-    Browser["Browser"] --> Web["Next.js · bundled sanitized JSON"]
+  subgraph Website["Public website · deployed separately"]
+    Browser["Browser"] --> Web["Next.js · bundled sample data"]
   end
   subgraph Server["Dedicated Ubuntu server"]
     Agents["Wazuh agents"] --> Manager["Wazuh manager + custom rules"]
@@ -23,13 +23,13 @@ flowchart LR
   end
 ```
 
-The website has no route into the server stack. Its incident page reads the bundled dataset, and its simulations execute in the browser. No server credentials belong in the web environment.
+The website has no route into the server stack. No server credentials belong in the web environment.
 
-## Illustrated reference workflow
+## Not included
 
-The web demos show a broader design: source telemetry → Wazuh qualification → n8n enrichment → Laya triage → IRIS investigation, SOC notifications, or FortiGate containment.
+The repository does not collect events from vendor APIs. The CrowdStrike, Cloudflare, and Microsoft 365 rules apply once those events reach Wazuh as JSON.
 
-The repository does not provide the n8n workflows, a Laya service, vendor API collectors, or live notification and containment connectors. Adding these requires explicit service contracts, authentication, delivery guarantees, and human approval rules for response actions. The current deployer must not be described as installing that wider workflow.
+It also has no enrichment, automated triage, chat notifications, or containment. An n8n workflow, a triage service such as Laya, Slack or Discord messages, and FortiGate blocking are ways to extend it. Each needs its own authentication, error handling, and human approval for actions that affect users.
 
 ## Server components
 
@@ -46,7 +46,7 @@ The provisioned Wazuh component is the **manager only**. The scripts do not prov
 
 ## Data and configuration
 
-- `data/` is the source of truth for the sanitized dataset. Run `npm run data:sync` after intentional changes; CI checks the web copy for drift.
+- `web/src/data` holds the rule text and sample incidents shown on the website. The input events are synthetic. The alerts were recorded from Wazuh 4.14.10, and the IRIS payloads come from the adapter. Run `npm run data:sync` after changing a rule or the adapter; CI checks for drift.
 - `deployment/.env` is private server configuration. The parser treats values as literal data and rejects duplicates, unknown keys, invalid ports, and unresolved secrets.
 - Rendering escapes XML values and writes separate private service environment files. Compose raw env files preserve dollar signs and other literal characters.
 - IRIS bootstrap credentials initialize a new database. Editing the environment does not rotate an existing account or database password.
@@ -69,12 +69,14 @@ The adapter loads its credential and discovered IOC type IDs from a protected ru
 
 The Wazuh adapter makes one bounded HTTP submission per invocation and exits nonzero on a transport or application error. It does not implement an outbox or guarantee exactly-once delivery. Use Wazuh integration logs and a controlled replay procedure when a destination is unavailable.
 
-The status monitor reads all advertised pages, retries failed polling cycles with capped backoff, and keeps a baseline in SQLite across restarts. Its first observation establishes state; later changes generate audit entries. It does not update Wazuh alerts or the public showcase.
+The status monitor reads all advertised pages, retries failed polling cycles with capped backoff, and keeps a baseline in SQLite across restarts. Its first observation establishes state; later changes generate audit entries. It does not update Wazuh alerts or the website.
 
 Back up the IRIS database, artifact volumes, private configuration, and certificate material before upgrades. Restoring only the database does not restore attachments. See the [operations guide](../deployment/README.md#operations).
 
 ## Validation boundaries
 
-Repository checks cover TypeScript, linting, production builds, dataset consistency, XML structure, modeled rule scenarios, mock HTTP integration, persistent status transitions, environment rendering, shell syntax, and deployment CLI behavior.
+`npm run verify:all` covers TypeScript, linting, the production build, website data, rule structure, the adapter and monitor against a mock IRIS API, configuration rendering, shell syntax, and the deployment command line.
 
-These checks do not establish production capacity, detection effectiveness against your event corpus, vendor availability, or a successful installation on your host. Deployment adds real manager configuration tests, container readiness, authenticated IRIS checks, and listener checks. Verify a controlled source event end to end in staging before adopting the stack operationally.
+CI also loads the rules into a real Wazuh 4.14.10 manager and replays every sample event. A separate CI job, started by hand, runs the full installer on fresh Ubuntu 22.04 and 24.04 machines.
+
+None of this measures capacity, or how well the rules detect attacks on your network. Test with your own events in staging before you rely on it.

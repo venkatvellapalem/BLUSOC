@@ -9,8 +9,10 @@ import os
 from pathlib import Path
 import re
 import secrets
+import socket
 import ssl
 import sys
+import time
 from urllib.error import URLError
 from urllib.parse import quote, urlsplit
 from urllib.request import Request, urlopen
@@ -163,6 +165,30 @@ def probe_iris(values: dict[str, str], ca_file: str | None = None) -> None:
     print("Authenticated IRIS API: ready")
 
 
+def send_test_alert(values: dict[str, str], timeout: int = 240) -> None:
+    """Send a harmless blocked request through syslog and wait for its alert in IRIS."""
+    marker = f"blusoc-test-{secrets.token_hex(4)}.example.com"
+    event = {"source": "cloudflare", "action": "block", "client_ip": "192.0.2.24",
+             "host": marker, "user_agent": "blusoc-test"}
+    bind = values["SYSLOG_BIND_ADDRESS"]
+    address = "127.0.0.1" if bind == "0.0.0.0" else bind
+    family = socket.AF_INET6 if ":" in address else socket.AF_INET
+    message = f"<134>{time.strftime('%b %d %H:%M:%S')} edge cloudflare: {json.dumps(event)}"
+    request = Request(values["IRIS_API_URL"].rstrip("/") + "/alerts/filter?per_page=50&sort=desc",
+                      headers={"Authorization": "Bearer " + values["IRIS_API_KEY"], "Accept": "application/json"})
+    with socket.socket(family, socket.SOCK_DGRAM) as sender:
+        sender.sendto(message.encode(), (address, int(values["SYSLOG_PORT"])))
+    print(f"Sent a test event for {marker}. Waiting for its alert in IRIS.")
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        with urlopen(request, timeout=15, context=ssl.create_default_context()) as response:
+            if marker.encode() in response.read():
+                print("Test alert received in IRIS: syslog, Wazuh, and the adapter all work.")
+                return
+        time.sleep(5)
+    raise ValueError(f"No test alert reached IRIS within {timeout} seconds. Check /var/ossec/logs/integrations.log")
+
+
 def select_ioc_types(rows: list[dict]) -> dict[str, int]:
     """Resolve IDs from the instance rather than assuming a particular database seed order."""
     names = {str(row.get("type_name", "")).lower().replace(" ", ""): row.get("type_id") for row in rows}
@@ -185,7 +211,7 @@ def discover_ioc_types(values: dict[str, str]) -> dict[str, int]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("check", "export", "init", "render", "probe-iris", "discover-ioc-types"))
+    parser.add_argument("action", choices=("check", "export", "init", "render", "probe-iris", "discover-ioc-types", "send-test-alert"))
     parser.add_argument("--env-file", type=Path, default=ROOT / ".env")
     parser.add_argument("--allow-placeholders", action="store_true")
     parser.add_argument("--output-dir", type=Path)
@@ -212,6 +238,8 @@ def main() -> int:
             print("Rendered private deployment configuration")
         elif args.action == "probe-iris":
             probe_iris(values, args.ca_file)
+        elif args.action == "send-test-alert":
+            send_test_alert(values)
         elif args.action == "discover-ioc-types":
             print(json.dumps(discover_ioc_types(values)))
         else:

@@ -1,0 +1,77 @@
+{
+  "100010": {
+    "level": 0,
+    "file": "blusoc_01_suppression.xml",
+    "xml": "<rule id=\"100010\" level=\"0\">\n  <decoded_as>json</decoded_as>\n  <field name=\"vendor\">^CrowdStrike$</field>\n  <field name=\"hostname\" type=\"pcre2\">^(-|UNKNOWN|null|)$</field>\n  <field name=\"event_simpleName\" type=\"pcre2\">^(AgentPing|Heartbeat)$</field>\n  <description>CrowdStrike: sensor heartbeat without a hostname</description>\n  <group>crowdstrike,noise_suppression,</group>\n</rule>"
+  },
+  "110011": {
+    "level": 0,
+    "file": "blusoc_01_suppression.xml",
+    "xml": "<rule id=\"110011\" level=\"0\">\n  <if_sid>86601</if_sid>\n  <field name=\"alert.signature\">^SURICATA Ethertype unknown</field>\n  <description>Suricata: decoder notice for an unrecognised ethertype</description>\n  <group>suricata,noise_suppression,link_layer,</group>\n</rule>"
+  },
+  "110012": {
+    "level": 0,
+    "file": "blusoc_01_suppression.xml",
+    "xml": "<rule id=\"110012\" level=\"0\">\n  <if_sid>86601</if_sid>\n  <field name=\"alert.signature\" type=\"pcre2\">^SURICATA (TCP|UDP)(v4|v6)? invalid checksum</field>\n  <description>Suricata: invalid checksum notice caused by network card offloading</description>\n  <group>suricata,noise_suppression,interface_artifacts,</group>\n</rule>"
+  },
+  "110013": {
+    "level": 0,
+    "file": "blusoc_01_suppression.xml",
+    "xml": "<rule id=\"110013\" level=\"0\">\n  <if_sid>86601</if_sid>\n  <field name=\"alert.signature\">^SURICATA Applayer Detect protocol only one direction</field>\n  <description>Suricata: protocol seen in one direction only, typical of asymmetric routing</description>\n  <group>suricata,noise_suppression,asymmetric_routing,</group>\n</rule>"
+  },
+  "100550": {
+    "level": 0,
+    "file": "blusoc_01_suppression.xml",
+    "xml": "<rule id=\"100550\" level=\"0\">\n  <decoded_as>json</decoded_as>\n  <field name=\"source\" type=\"pcre2\">(?i)^cloudflare( waf)?$</field>\n  <action type=\"osregex\" negate=\"yes\">^block$</action>\n  <field name=\"user_agent\" type=\"pcre2\">(?i)(Cloudflare-Healthchecks|UptimeRobot|Better ?Uptime|^synthetic-probe)</field>\n  <description>Cloudflare: health check or uptime probe</description>\n  <group>cloudflare,noise_suppression,synthetic_monitoring,</group>\n</rule>"
+  },
+  "100700": {
+    "level": 0,
+    "file": "blusoc_01_suppression.xml",
+    "xml": "<rule id=\"100700\" level=\"0\">\n  <match>Heartbeat status OK|heartbeat_ping|periodic_keepalive|system_heartbeat_ack</match>\n  <description>Barracuda: appliance heartbeat</description>\n  <group>barracuda,noise_suppression,heartbeat,</group>\n</rule>"
+  },
+  "110078": {
+    "level": 0,
+    "file": "blusoc_02_proxy_egress.xml",
+    "xml": "<rule id=\"110078\" level=\"0\">\n  <if_sid>91532</if_sid>\n  <field name=\"office365.Operation\">^UserLoggedIn$</field>\n  <field name=\"office365.ClientIP\" type=\"pcre2\">^198\\.51\\.100\\.(14|242)(:\\d+)?$</field>\n  <description>Microsoft 365: successful sign-in through a known egress proxy</description>\n  <group>office365,proxy_tuning,suppression,</group>\n</rule>"
+  },
+  "110080": {
+    "level": 10,
+    "file": "blusoc_02_proxy_egress.xml",
+    "xml": "<rule id=\"110080\" level=\"10\">\n  <if_sid>91532</if_sid>\n  <field name=\"office365.Operation\">^UserLoginFailed$</field>\n  <field name=\"office365.ClientIP\" type=\"pcre2\" negate=\"yes\">^198\\.51\\.100\\.(14|242)(:\\d+)?$</field>\n  <description>Microsoft 365: failed sign-in from outside the known egress proxies</description>\n  <mitre>\n    <id>T1110</id>\n  </mitre>\n  <group>office365,credential_access,</group>\n</rule>"
+  },
+  "100011": {
+    "level": 8,
+    "file": "blusoc_03_detections.xml",
+    "xml": "<rule id=\"100011\" level=\"8\">\n  <decoded_as>json</decoded_as>\n  <field name=\"vendor\">^CrowdStrike$</field>\n  <field name=\"severity\" type=\"pcre2\">(?i)^(high|critical)$</field>\n  <description>CrowdStrike: high or critical severity endpoint detection</description>\n  <group>crowdstrike,malware,endpoint_edr,</group>\n</rule>"
+  },
+  "100019": {
+    "level": 8,
+    "file": "blusoc_03_detections.xml",
+    "xml": "<rule id=\"100019\" level=\"8\">\n  <decoded_as>json</decoded_as>\n  <field name=\"vendor\">^CrowdStrike$</field>\n  <field name=\"technique\" type=\"pcre2\">(?i)^(lateral movement|remote services|T1021(\\.\\d+)?)$</field>\n  <description>CrowdStrike: possible lateral movement through remote services</description>\n  <mitre>\n    <id>T1021</id>\n  </mitre>\n  <group>crowdstrike,lateral_movement,</group>\n</rule>"
+  },
+  "100013": {
+    "level": 5,
+    "file": "blusoc_03_detections.xml",
+    "xml": "<rule id=\"100013\" level=\"5\">\n  <decoded_as>json</decoded_as>\n  <field name=\"vendor\">^CrowdStrike$</field>\n  <field name=\"severity\" type=\"pcre2\">(?i)^(low|informational|medium)$</field>\n  <description>CrowdStrike: informational, low or medium severity event</description>\n  <group>crowdstrike,informational,sensor_event,</group>\n</rule>"
+  },
+  "110001": {
+    "level": 10,
+    "file": "blusoc_03_detections.xml",
+    "xml": "<rule id=\"110001\" level=\"10\">\n  <if_sid>86601</if_sid>\n  <field name=\"alert.signature\" type=\"pcre2\">^ET (DROP|CINS)\\b</field>\n  <description>Suricata: traffic involving a blocklisted address - $(alert.signature)</description>\n  <mitre>\n    <id>T1595</id>\n  </mitre>\n  <group>suricata,threat_intel,blocklist,</group>\n</rule>"
+  },
+  "100400": {
+    "level": 12,
+    "file": "blusoc_03_detections.xml",
+    "xml": "<rule id=\"100400\" level=\"12\">\n  <if_sid>86601</if_sid>\n  <field name=\"alert.signature\" type=\"pcre2\">(?i)(^GPL ATTACK_RESPONSE|PHP code injection|remote code execution|\\bRCE\\b)</field>\n  <description>Suricata: possible remote code execution - $(alert.signature)</description>\n  <mitre>\n    <id>T1190</id>\n  </mitre>\n  <group>suricata,rce,exploit,</group>\n</rule>"
+  },
+  "100800": {
+    "level": 10,
+    "file": "blusoc_03_detections.xml",
+    "xml": "<rule id=\"100800\" level=\"10\">\n  <decoded_as>json</decoded_as>\n  <field name=\"source\" type=\"pcre2\">(?i)^cloudflare( waf)?$</field>\n  <action type=\"osregex\">^block$</action>\n  <description>Cloudflare WAF: request blocked at the edge</description>\n  <mitre>\n    <id>T1190</id>\n  </mitre>\n  <group>cloudflare,waf,</group>\n</rule>"
+  },
+  "100031": {
+    "level": 12,
+    "file": "blusoc_03_detections.xml",
+    "xml": "<rule id=\"100031\" level=\"12\">\n  <if_sid>510</if_sid>\n  <match>Trojaned version of file</match>\n  <description>Wazuh rootcheck: system binary matches a trojan signature</description>\n  <mitre>\n    <id>T1554</id>\n  </mitre>\n  <group>rootcheck,persistence,</group>\n</rule>"
+  }
+}

@@ -6,6 +6,7 @@ const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url))
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  agentRules: false,
   poweredByHeader: false,
   output: process.env.BLUSOC_STANDALONE === "1" ? "standalone" : undefined,
   outputFileTracingRoot: repositoryRoot,

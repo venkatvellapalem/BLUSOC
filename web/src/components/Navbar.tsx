@@ -8,10 +8,10 @@ import { useEffect, useState } from "react";
 
 const NAV_ITEMS = [
   { name: "Overview", href: "/" },
-  { name: "Pipeline", href: "/pipeline" },
-  { name: "Tech stack", href: "/tech-stack" },
+  { name: "How it works", href: "/pipeline" },
   { name: "Incident walkthrough", href: "/workbench" },
   { name: "Fatigue lab", href: "/fatigue-lab" },
+  { name: "Tools", href: "/tech-stack" },
 ];
 
 export function Navbar() {
@@ -29,9 +29,9 @@ export function Navbar() {
     <header className="site-header">
       <div className="site-container nav-inner">
         <Link href="/" className="brand-link" aria-label="BLUSOC overview">
-          <Image src="/brand-mark.png" alt="" width={43} height={37} priority />
+          <Image src="/hawk.png" alt="" width={47} height={34} priority />
           <span>
-            BLUSOC<span>Blue team. Clear signals.</span>
+            BLUSOC
           </span>
         </Link>
         <nav className="desktop-navigation" aria-label="Main navigation">

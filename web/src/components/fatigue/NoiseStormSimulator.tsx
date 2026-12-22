@@ -109,7 +109,7 @@ export function NoiseStormSimulator({ suppressionRatio }: NoiseStormSimulatorPro
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-brand-border bg-gradient-to-r from-brand-canvas to-white px-5 sm:px-6 py-4">
         <div className="flex items-center gap-3">
           <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-200 shadow-subtle">
-            <Zap className="h-4.5 w-4.5" />
+            <Zap className="h-5 w-5" />
             <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-blue-500 animate-ping" />
           </div>
           <div>
@@ -123,7 +123,7 @@ export function NoiseStormSimulator({ suppressionRatio }: NoiseStormSimulatorPro
         </div>
         <div className="flex items-center gap-2">
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${isFiltering ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-rose-200 bg-rose-50 text-rose-700"}`}
+            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${isFiltering ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-rose-200 bg-rose-50 text-rose-700"}`}
           >
             <span
               className={`h-1.5 w-1.5 rounded-full ${isFiltering ? "bg-emerald-500 animate-pulse" : "bg-rose-500"}`}
@@ -183,10 +183,10 @@ export function NoiseStormSimulator({ suppressionRatio }: NoiseStormSimulatorPro
           </div>
 
           {/* zones */}
-          <div className="absolute left-4 top-3 sm:left-6 sm:top-4 flex items-center gap-2 text-[10px] font-mono tracking-widest uppercase text-slate-400">
+          <div className="absolute left-4 top-3 sm:left-6 sm:top-4 flex items-center gap-2 text-xs font-mono tracking-widest uppercase text-slate-400">
             <Radio className="h-3.5 w-3.5 text-blue-400" /> Raw telemetry
           </div>
-          <div className="absolute right-4 top-3 sm:right-6 sm:top-4 flex items-center gap-2 text-[10px] font-mono tracking-widest uppercase text-slate-400">
+          <div className="absolute right-4 top-3 sm:right-6 sm:top-4 flex items-center gap-2 text-xs font-mono tracking-widest uppercase text-slate-400">
             <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" /> Actionable egress
           </div>
 
@@ -219,10 +219,10 @@ export function NoiseStormSimulator({ suppressionRatio }: NoiseStormSimulatorPro
             >
               <Shield className="h-5 w-5" />
             </motion.div>
-            <span className="font-mono text-[10px] font-bold tracking-wider text-white/90">
+            <span className="font-mono text-xs font-bold tracking-wider text-white/90">
               {isFiltering ? "LEVEL 0 SHIELD" : "UNFILTERED"}
             </span>
-            <span className="font-mono text-[10px] text-slate-300/90">
+            <span className="font-mono text-xs text-slate-300/90">
               {isFiltering ? `${targetSuppression.toFixed(2)}%` : "0.0%"}
             </span>
             {isFiltering && (
@@ -261,7 +261,7 @@ export function NoiseStormSimulator({ suppressionRatio }: NoiseStormSimulatorPro
                     style={{ width: d.size, height: d.size }}
                   />
                   <span
-                    className={`text-[10px] font-mono px-1.5 py-0.5 rounded border backdrop-blur-sm whitespace-nowrap ${d.kind === "signal" ? "bg-rose-950/70 text-rose-100 border-rose-500/40" : "bg-slate-900/70 text-slate-300 border-slate-700"}`}
+                    className={`text-xs font-mono px-1.5 py-0.5 rounded border backdrop-blur-sm whitespace-nowrap ${d.kind === "signal" ? "bg-rose-950/70 text-rose-100 border-rose-500/40" : "bg-slate-900/70 text-slate-300 border-slate-700"}`}
                   >
                     {d.label}
                   </span>
@@ -284,21 +284,21 @@ export function NoiseStormSimulator({ suppressionRatio }: NoiseStormSimulatorPro
 
         <div className="mt-4 grid grid-cols-2 lg:grid-cols-4 gap-3">
           <MetricCard
-            label="Noise deflected"
+            label="Filtered"
             value={absorbed.toLocaleString()}
-            sub="Absorbed at Wazuh L0"
+            sub="Dropped by Wazuh"
             tone="emerald"
           />
           <MetricCard
-            label="Events forwarded"
+            label="Let through"
             value={passed.toLocaleString()}
-            sub="Qualified for triage path"
+            sub="Reach the queue"
             tone="rose"
           />
           <MetricCard
             label="Suppression"
             value={`${isFiltering ? targetSuppression.toFixed(2) : "0.0"}%`}
-            sub="Of modeled benign events"
+            sub="Of the harmless events"
             tone="blue"
           />
           <MetricCard
@@ -336,7 +336,7 @@ function MetricCard({
   return (
     <div className={`rounded-xl border p-3.5 ${tones[tone]}`}>
       <div className="flex items-center justify-between">
-        <span className="text-[10px] font-mono uppercase tracking-wider text-slate-600">
+        <span className="text-xs font-mono uppercase tracking-wider text-slate-600">
           {label}
         </span>
         {icon && <span className="text-slate-500">{icon}</span>}
@@ -344,7 +344,7 @@ function MetricCard({
       <div className="mt-1 font-mono text-xl font-extrabold tracking-tight text-slate-900">
         {value}
       </div>
-      <div className="mt-0.5 text-[11px] text-slate-600">{sub}</div>
+      <div className="mt-0.5 text-xs text-slate-600">{sub}</div>
     </div>
   );
 }

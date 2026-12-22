@@ -62,3 +62,46 @@ jobs:
           for route in pipeline tech-stack workbench fatigue-lab; do
             curl --fail "http://127.0.0.1:3000/$route" -o /dev/null
           done
+
+  wazuh-engine:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Load the rules into the pinned Wazuh version and replay the sample events
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's/^WAZUH_VERSION=\([0-9.]*\).*/\1/p' deployment/.env.example)"
+          docker run -d --name wazuh "wazuh/wazuh-manager:$version"
+          trap 'docker rm -f wazuh >/dev/null' EXIT
+          for _ in $(seq 60); do docker exec wazuh test -S /var/ossec/queue/sockets/logtest && break; sleep 3; done
+          python3 detection-engineering/wazuh/tests/engine_test.py wazuh
+
+  # Provisions a disposable runner for real. Started by hand because it takes several minutes.
+  full-install:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 deployment/config.py init
+      - run: sudo bash deployment/deploy.sh --non-interactive
+      - name: Send an event through syslog and find its alert in IRIS
+        run: sudo python3 deployment/config.py send-test-alert
+      - name: Service state on failure
+        if: failure()
+        run: |
+          sudo systemctl --no-pager status wazuh-manager blusoc-sync rsyslog docker || true
+          sudo tail -n 60 /var/ossec/logs/ossec.log || true
+          sudo tail -n 20 /var/log/blusoc/waf.log /var/ossec/logs/alerts/alerts.log /var/ossec/logs/integrations.log || true
+          sudo docker ps -a || true
+          for name in $(sudo docker ps -aq); do sudo docker logs --tail 25 "$name" || true; done
