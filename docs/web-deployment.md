@@ -1,6 +1,6 @@
 # Deploying the website
 
-The Next.js showcase is independent of the SOC server. It uses bundled JSON and browser interactions, with no backend credentials or database connection.
+The Next.js website is independent of the SOC server. It uses bundled JSON and browser interactions, with no backend credentials or database connection.
 
 ## Local production server
 
@@ -50,6 +50,6 @@ The multi-stage image runs the standalone Next.js output as a dedicated user and
 
 ## After deploying
 
-Open the overview, pipeline, stack directory, incident walkthrough, and fatigue lab. Run a pipeline scenario, switch its outcome, open a stage, and toggle a lab rule. Check the mobile navigation and confirm there are no failed asset requests.
+Open the overview, how it works, incident walkthrough, fatigue lab, and tools pages. Switch between sample events and toggle a lab rule. Check the mobile navigation and confirm there are no failed asset requests.
 
-The demos remain simulations after deployment. They do not connect a public browser to Wazuh, IRIS, or a containment API.
+The website never connects to Wazuh or IRIS.

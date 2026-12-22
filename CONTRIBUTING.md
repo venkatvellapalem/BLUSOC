@@ -22,15 +22,17 @@ npm run dev
 
 Run `npm run verify:all`. For a visual change, also inspect desktop and mobile layouts, keyboard navigation, reduced motion, and the relevant demo interactions.
 
-For changes to `data/`, update the sanitized source first, then run `npm run data:sync`. Keep private infrastructure identifiers and credentials out of fixtures, screenshots, and logs.
+After changing a rule or the adapter, run `npm run data:sync` to update the website. For a rule change, add a sample event that must match and one that must not, then run them through a real engine as shown in the [tuning example](detection-engineering/docs/alert_fatigue_study.md#test-it).
 
-For deployment changes, add a behavioral test for the failure or edge case you changed. Run a dry plan and test the resulting configuration on a disposable supported Ubuntu host before describing a live install as verified.
+Use synthetic events only. Never commit real alerts, even with names removed. Use documentation addresses (`192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`) and `example.com`. To have the repository check catch your own private names, list them in a `.private-terms` file, which Git ignores.
+
+For deployment changes, add a test for the failure or edge case you changed. Then start the `Validate` workflow by hand: it runs the full installer on fresh Ubuntu 22.04 and 24.04 machines and sends a test alert through the result.
 
 ## Pull requests
 
 Explain the concrete problem, the resulting behavior, and the checks you ran. Include a screenshot for visible UI changes and document any runtime or configuration migration.
 
-Keep the showcase’s illustrated workflow distinct from provisioned services. Label simulated data and model outputs. Do not add unsupported customer, capacity, availability, or security claims.
+Describe only what the repository does. Label synthetic data and model outputs. Do not add unsupported customer, capacity, availability, or security claims.
 
 ## Reporting bugs
 

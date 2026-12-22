@@ -8,7 +8,7 @@ Include the affected component, a minimal reproduction using synthetic data, exp
 
 ## Deployment boundary
 
-The public web app is a self-contained demonstration. It must not receive SOC credentials or expose a live containment action.
+The public website is self-contained and must never receive SOC credentials.
 
 The deployment suite targets a dedicated Ubuntu 22.04 or 24.04 host and pins its supported Wazuh and IRIS versions in the environment example. Changes to those versions need a staging installation and a backup/restore exercise.
 
