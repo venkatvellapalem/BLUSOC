@@ -1,0 +1,78 @@
+<group name="blusoc,detection,">
+
+  <!--
+    Detections worth a person's attention. The supplied Wazuh configuration sends level 6 and above to DFIR-IRIS.
+    A match is a reason to investigate, not proof of compromise.
+  -->
+
+  <!-- The CrowdStrike and Cloudflare rules expect the flat JSON fields shown in tests/sample_events.json. -->
+  <rule id="100011" level="8">
+    <decoded_as>json</decoded_as>
+    <field name="vendor">^CrowdStrike$</field>
+    <field name="severity" type="pcre2">(?i)^(high|critical)$</field>
+    <description>CrowdStrike: high or critical severity endpoint detection</description>
+    <group>crowdstrike,malware,endpoint_edr,</group>
+  </rule>
+
+  <rule id="100019" level="8">
+    <decoded_as>json</decoded_as>
+    <field name="vendor">^CrowdStrike$</field>
+    <field name="technique" type="pcre2">(?i)^(lateral movement|remote services|T1021(\.\d+)?)$</field>
+    <description>CrowdStrike: possible lateral movement through remote services</description>
+    <mitre>
+      <id>T1021</id>
+    </mitre>
+    <group>crowdstrike,lateral_movement,</group>
+  </rule>
+
+  <rule id="100013" level="5">
+    <decoded_as>json</decoded_as>
+    <field name="vendor">^CrowdStrike$</field>
+    <field name="severity" type="pcre2">(?i)^(low|informational|medium)$</field>
+    <description>CrowdStrike: informational, low or medium severity event</description>
+    <group>crowdstrike,informational,sensor_event,</group>
+  </rule>
+
+  <rule id="110001" level="10">
+    <if_sid>86601</if_sid>
+    <field name="alert.signature" type="pcre2">^ET (DROP|CINS)\b</field>
+    <description>Suricata: traffic involving a blocklisted address - $(alert.signature)</description>
+    <mitre>
+      <id>T1595</id>
+    </mitre>
+    <group>suricata,threat_intel,blocklist,</group>
+  </rule>
+
+  <rule id="100400" level="12">
+    <if_sid>86601</if_sid>
+    <field name="alert.signature" type="pcre2">(?i)(^GPL ATTACK_RESPONSE|PHP code injection|remote code execution|\bRCE\b)</field>
+    <description>Suricata: possible remote code execution - $(alert.signature)</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>suricata,rce,exploit,</group>
+  </rule>
+
+  <rule id="100800" level="10">
+    <decoded_as>json</decoded_as>
+    <field name="source" type="pcre2">(?i)^cloudflare( waf)?$</field>
+    <action type="osregex">^block$</action>
+    <description>Cloudflare WAF: request blocked at the edge</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>cloudflare,waf,</group>
+  </rule>
+
+  <!-- 510 is the stock Wazuh rule for rootcheck findings. False positives happen after package updates. -->
+  <rule id="100031" level="12">
+    <if_sid>510</if_sid>
+    <match>Trojaned version of file</match>
+    <description>Wazuh rootcheck: system binary matches a trojan signature</description>
+    <mitre>
+      <id>T1554</id>
+    </mitre>
+    <group>rootcheck,persistence,</group>
+  </rule>
+
+</group>

@@ -1,0 +1,57 @@
+<group name="blusoc,suppression,noise_reduction,">
+
+  <!--
+    Known-noise filters. Level 0 means Wazuh stops processing the event without raising an alert.
+    Confirm each pattern is harmless in your own environment before you enable it.
+  -->
+
+  <!-- Sensor keepalives with no hostname. Detections never match because the event name must be a heartbeat. -->
+  <rule id="100010" level="0">
+    <decoded_as>json</decoded_as>
+    <field name="vendor">^CrowdStrike$</field>
+    <field name="hostname" type="pcre2">^(-|UNKNOWN|null|)$</field>
+    <field name="event_simpleName" type="pcre2">^(AgentPing|Heartbeat)$</field>
+    <description>CrowdStrike: sensor heartbeat without a hostname</description>
+    <group>crowdstrike,noise_suppression,</group>
+  </rule>
+
+  <!-- 86601 is the stock Wazuh rule for every Suricata alert. -->
+  <rule id="110011" level="0">
+    <if_sid>86601</if_sid>
+    <field name="alert.signature">^SURICATA Ethertype unknown</field>
+    <description>Suricata: decoder notice for an unrecognised ethertype</description>
+    <group>suricata,noise_suppression,link_layer,</group>
+  </rule>
+
+  <!-- Common when a sensor captures packets before the network card fills in checksums. -->
+  <rule id="110012" level="0">
+    <if_sid>86601</if_sid>
+    <field name="alert.signature" type="pcre2">^SURICATA (TCP|UDP)(v4|v6)? invalid checksum</field>
+    <description>Suricata: invalid checksum notice caused by network card offloading</description>
+    <group>suricata,noise_suppression,interface_artifacts,</group>
+  </rule>
+
+  <rule id="110013" level="0">
+    <if_sid>86601</if_sid>
+    <field name="alert.signature">^SURICATA Applayer Detect protocol only one direction</field>
+    <description>Suricata: protocol seen in one direction only, typical of asymmetric routing</description>
+    <group>suricata,noise_suppression,asymmetric_routing,</group>
+  </rule>
+
+  <!-- A user agent can be forged, so blocked requests are excluded and still reach rule 100800. -->
+  <rule id="100550" level="0">
+    <decoded_as>json</decoded_as>
+    <field name="source" type="pcre2">(?i)^cloudflare( waf)?$</field>
+    <action type="osregex" negate="yes">^block$</action>
+    <field name="user_agent" type="pcre2">(?i)(Cloudflare-Healthchecks|UptimeRobot|Better ?Uptime|^synthetic-probe)</field>
+    <description>Cloudflare: health check or uptime probe</description>
+    <group>cloudflare,noise_suppression,synthetic_monitoring,</group>
+  </rule>
+
+  <rule id="100700" level="0">
+    <match>Heartbeat status OK|heartbeat_ping|periodic_keepalive|system_heartbeat_ack</match>
+    <description>Barracuda: appliance heartbeat</description>
+    <group>barracuda,noise_suppression,heartbeat,</group>
+  </rule>
+
+</group>
