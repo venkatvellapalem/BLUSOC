@@ -167,4 +167,4 @@ Bug reports, new rules, and corrections are welcome. Start with [CONTRIBUTING.md
 
 ## License
 
-BLUSOC is released under the [MIT License](LICENSE). Bundled fonts keep their [SIL Open Font License](web/src/fonts). Product names and logos belong to their owners, and their use here does not imply affiliation.
+BLUSOC is released under the [MIT License](LICENSE). The bundled IBM Plex fonts keep their [SIL Open Font License](web/src/fonts/OFL.txt). Product names and logos belong to their owners, and their use here does not imply affiliation.

@@ -2,7 +2,7 @@ import { NoisePreview } from "@/components/home/NoisePreview";
 import { SignalFlow } from "@/components/home/SignalFlow";
 import rules from "@/data/rules.json";
 import { getSamples } from "@/lib/samples";
-import { ArrowRight, ArrowUpRight, Check, FileSearch, GitFork, Minus } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Minus } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -178,7 +178,6 @@ export default function HomePage() {
         </div>
         <div className="exploration-grid">
           <Link href="/pipeline" className="exploration-link">
-            <GitFork size={27} strokeWidth={1.5} aria-hidden="true" />
             <h3>Follow an event</h3>
             <p>Choose one of five events and see which rule catches it and where it ends up.</p>
             <span className="exploration-action">
@@ -186,7 +185,6 @@ export default function HomePage() {
             </span>
           </Link>
           <Link href="/workbench" className="exploration-link">
-            <FileSearch size={27} strokeWidth={1.5} aria-hidden="true" />
             <h3>Investigate an alert</h3>
             <p>Open an alert the way an analyst would, with its evidence and what to check next.</p>
             <span className="exploration-action">

@@ -2,7 +2,7 @@
 
 import { PageIntro } from "@/components/PageIntro";
 import { BeforeAfterToggle } from "@/components/fatigue/BeforeAfterToggle";
-import { ImpactCounterGrid } from "@/components/fatigue/ImpactCounterGrid";
+import { ImpactTable } from "@/components/fatigue/ImpactTable";
 import { NoiseStormSimulator } from "@/components/fatigue/NoiseStormSimulator";
 import { RuleOptimizerMatrix, SUPPRESSION_RULES } from "@/components/fatigue/RuleOptimizerMatrix";
 import { calculateFatigueImpact } from "@/lib/fatigue-model.mjs";
@@ -44,7 +44,7 @@ export default function FatigueLabPage() {
           totalRuleCount={SUPPRESSION_RULES.length}
         />
         <NoiseStormSimulator suppressionRatio={impact.suppressionPct} />
-        <ImpactCounterGrid {...impact} isTuned={mode === "tuned"} mode={mode} />
+        <ImpactTable {...impact} />
         <RuleOptimizerMatrix
           activeRules={activeRules}
           onToggleRule={(id) =>

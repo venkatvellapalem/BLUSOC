@@ -25,7 +25,6 @@ export function PageIntro({
           <p>{description}</p>
         </div>
         <span className="page-intro-status">
-          <i aria-hidden="true" />
           {status}
         </span>
       </div>
