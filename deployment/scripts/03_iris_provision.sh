@@ -27,7 +27,9 @@ fi
 cert_pub="$(openssl x509 -in "$cert_dir/iris.crt" -pubkey -noout | openssl pkey -pubin -outform DER | sha256sum)"
 key_pub="$(openssl pkey -in "$cert_dir/iris.key" -pubout -outform DER | sha256sum)"
 [ "$cert_pub" = "$key_pub" ] || fail "The IRIS certificate and private key do not match."
-chmod 0600 "$cert_dir/iris.key"
+# The IRIS proxy image runs as www-data (group 33) and must be able to read the key.
+chown root:33 "$cert_dir/iris.key"
+chmod 0640 "$cert_dir/iris.key"
 chmod 0644 "$cert_dir/iris.crt"
 install -m 0644 "$cert_dir/iris.crt" "$base/certificates/rootCA/irisRootCACert.pem"
 if [ "$IRIS_TLS_MODE" = self-signed ]; then

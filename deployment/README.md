@@ -2,7 +2,7 @@
 
 Provision a **dedicated Ubuntu 22.04 or 24.04 LTS server** with a Wazuh manager, DFIR-IRIS, a direct Python alert adapter, an IRIS status monitor, and scoped syslog input.
 
-This does not install the public website, Wazuh indexer/dashboard, vendor collectors, n8n, Laya, notification connectors, or containment automation. See the [architecture](../docs/architecture.md).
+This does not install the Wazuh indexer or dashboard, vendor API collectors, notifications, or containment. See the [architecture](../docs/architecture.md).
 
 ## Before you start
 
@@ -43,6 +43,12 @@ sudo bash deployment/deploy.sh --non-interactive
 | 4 | Python virtual environment, Wazuh adapter, dedicated-user monitor, and service activation |
 | 5 | Scoped UDP/TCP syslog, syntax validation, and rotation for BLUSOC-owned logs |
 | 6 | Required service, container, authenticated API, database, and listener checks |
+
+Then send a harmless event through the whole path. The command waits until the alert appears in IRIS:
+
+```bash
+sudo python3 deployment/config.py send-test-alert
+```
 
 A missing dependency, invalid Wazuh ruleset, failed container, or unsuccessful authenticated IRIS request stops the process. A dry run prints a plan; it never claims that services are healthy.
 
@@ -123,7 +129,7 @@ IRIS administrator/API secrets and PostgreSQL credentials are **bootstrap settin
 | Sensor logs empty | Check interface binding, sender CIDR, firewall access, and the sender’s message format |
 | Rule validation fails | Inspect `wazuh-analysisd -t`; do not bypass it or assume modeled tests establish engine compatibility |
 
-The readiness checks verify the deployed components, not each vendor’s ingestion path. Finish by sending a controlled source event through Wazuh and confirming its IRIS alert.
+The readiness checks verify the deployed components, not each vendor's ingestion path. After connecting a source, send a harmless event from it and confirm that the result is what you expect.
 
 ## Upstream references
 

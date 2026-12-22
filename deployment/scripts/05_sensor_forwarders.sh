@@ -21,7 +21,8 @@ cat > /etc/rsyslog.d/10-blusoc-sensors.conf <<RSYSLOG
 \$AllowedSender TCP, 127.0.0.0/8, $SYSLOG_ALLOWED_NETWORK
 module(load="imudp")
 module(load="imtcp")
-template(name="BlusocMessage" type="string" string="%msg:::drop-last-lf%\\n")
+# Syslog leaves a space before the message, and Wazuh does not read " {" as JSON.
+template(name="BlusocMessage" type="string" string="%msg:R,ERE,1,FIELD: ?(.*)--end:drop-last-lf%\\n")
 template(name="BlusocRaw" type="string" string="%rawmsg%\\n")
 ruleset(name="blusocRemote") {
     if (\$msg contains 'Cloudflare' or \$msg contains 'cloudflare' or \$msg contains 'waf_rule' or \$msg contains 'cf-ray') then {
