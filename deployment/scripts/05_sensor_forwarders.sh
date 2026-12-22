@@ -5,7 +5,7 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/common.sh"
 init_step "$@"
 if [ "$DRY_RUN" = true ]; then
     log "PLAN: plain UDP/TCP syslog on $SYSLOG_BIND_ADDRESS:$SYSLOG_PORT; allow only loopback and $SYSLOG_ALLOWED_NETWORK."
-    log "PLAN: validate rsyslog before restart; rotate only the logs BLUSOC owns."
+    log "PLAN: validate rsyslog before restart; restart Wazuh to read the new logs; rotate only the logs BLUSOC owns."
     exit 0
 fi
 group="$(wazuh_group)"
@@ -54,4 +54,7 @@ rsyslogd -N1
 systemctl enable rsyslog.service
 systemctl restart rsyslog.service
 systemctl is-active --quiet rsyslog.service
+# Wazuh skips the existing lines of a log file that appears after it starts.
+systemctl restart wazuh-manager.service
+systemctl is-active --quiet wazuh-manager.service
 log "Sensor listener configured. Restrict incoming traffic to the sensor network in the host/cloud firewall."
