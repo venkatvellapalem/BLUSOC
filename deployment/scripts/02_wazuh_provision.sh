@@ -35,9 +35,13 @@ trap 'rm -rf "$render_dir"' EXIT
 "$PYTHON" "${DEPLOY_ROOT}/config.py" render --env-file "$BLUSOC_ENV_FILE" --output-dir "$render_dir"
 if [ -f /var/ossec/etc/ossec.conf ]; then cp -p /var/ossec/etc/ossec.conf "/var/ossec/etc/ossec.conf.backup.$(date +%Y%m%d%H%M%S)"; fi
 install -m 0640 -o root -g "$group" "$render_dir/ossec.conf" /var/ossec/etc/ossec.conf
+# Earlier releases used names that load before the stock rules.
+rm -f /var/ossec/etc/rules/01_suppression_rules.xml /var/ossec/etc/rules/02_proxy_egress_tuning.xml /var/ossec/etc/rules/03_threat_intel_rules.xml
 for rule in "${REPO_ROOT}"/detection-engineering/wazuh/rules/*.xml; do
     install -m 0640 -o root -g "$group" "$rule" "/var/ossec/etc/rules/$(basename "$rule")"
 done
-/var/ossec/bin/wazuh-analysisd -t
+validation="$(/var/ossec/bin/wazuh-analysisd -t 2>&1)" || { printf '%s\n' "$validation" >&2; fail "Wazuh rejected the configuration."; }
+# Wazuh exits 0 when it skips a rule it cannot resolve.
+if grep -E 'WARNING.*[Rr]ule .*ignored' <<< "$validation" >&2; then fail "Wazuh skipped a rule."; fi
 systemctl enable wazuh-manager.service
 log "Wazuh configuration validated. Step 4 installs the integration and restarts the manager."

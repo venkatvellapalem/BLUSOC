@@ -39,4 +39,4 @@ done
 if ss -H -lun "sport = :$SYSLOG_PORT" | grep -q .; then printf '[PASS] UDP syslog listener\n'
 else printf '[FAIL] UDP syslog listener\n'; failures=$((failures + 1)); fi
 [ "$failures" -eq 0 ] || fail "$failures health check(s) failed."
-log "All required readiness checks passed. Send a controlled test alert to verify your source-specific ingestion."
+log "All required readiness checks passed. Next: sudo python3 deployment/config.py send-test-alert"
