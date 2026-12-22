@@ -109,7 +109,7 @@ export function NoiseStormSimulator({ suppressionRatio }: NoiseStormSimulatorPro
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-brand-border bg-gradient-to-r from-brand-canvas to-white px-5 sm:px-6 py-4">
         <div className="flex items-center gap-3">
           <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-200 shadow-subtle">
-            <Zap className="h-4.5 w-4.5" />
+            <Zap className="h-5 w-5" />
             <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-blue-500 animate-ping" />
           </div>
           <div>
