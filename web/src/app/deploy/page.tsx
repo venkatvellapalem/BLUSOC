@@ -26,6 +26,14 @@ const NEEDS = [
   ["Internet", "Outbound HTTPS, so it can download Ubuntu, Docker, Wazuh, and Python packages."],
   ["Python", "Version 3.10 or later. Both Ubuntu versions include it."],
 ];
+const STAGES = [
+  ["Stage 1", "Ubuntu packages, Docker, Python support, and folders"],
+  ["Stage 2", "Wazuh, its configuration, and the BLUSOC rules"],
+  ["Stage 3", "DFIR-IRIS and its certificate"],
+  ["Stage 4", "The adapter and the status monitor"],
+  ["Stage 5", "Syslog input and log rotation"],
+  ["Stage 6", "Health checks on every service"],
+];
 const PORTS = [
   ["TCP 1514", "Events from Wazuh agents. Allow only the networks your agents use."],
   ["TCP 1515", "Agent enrolment, protected by a password. Restrict access."],
@@ -114,7 +122,8 @@ python3 deployment/config.py init`}</Commands>
                 <h3>Review the settings</h3>
                 <p>
                   Open <code>deployment/.env</code> in an editor. The defaults keep DFIR-IRIS and
-                  syslog private to the server. Then check the file.
+                  syslog private to the server. If you use Microsoft 365, also replace the example
+                  proxy addresses in the detection rules with your own. Then check the file.
                 </p>
                 <Commands>{`python3 deployment/config.py check`}</Commands>
               </li>
@@ -166,6 +175,10 @@ python3 deployment/config.py init`}</Commands>
             </p>
             <div className="guide-commands">
               <h3>Continue after fixing an error</h3>
+              <p>
+                The installer works in six stages of its own. Replace 3 with the stage that failed.
+              </p>
+              <Rows items={STAGES} />
               <Commands>{`sudo bash deployment/deploy.sh --from-step 3 --non-interactive`}</Commands>
               <h3>Check that everything is healthy</h3>
               <Commands>{`sudo bash deployment/deploy.sh --step 6 --non-interactive`}</Commands>

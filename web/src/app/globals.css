@@ -1521,6 +1521,18 @@ main {
 .guide-commands h3 {
   margin-block: 24px 10px;
 }
+.guide-commands p {
+  margin-bottom: 14px;
+  color: var(--secondary);
+  font-size: 15px;
+  line-height: 1.75;
+}
+.guide-commands .guide-rows {
+  margin-bottom: 14px;
+}
+.guide-commands .guide-rows > div {
+  padding-block: 9px;
+}
 .commands {
   display: flex;
   align-items: flex-start;
