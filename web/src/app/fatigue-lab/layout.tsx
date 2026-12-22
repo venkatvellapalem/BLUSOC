@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Fatigue lab | BLUSOC",
-  description: "Explore an illustrative alert-suppression model with adjustable detection rules.",
+  title: "Fatigue lab",
+  description: "Switch noise filters on and off and see how the size of an alert queue changes.",
 };
 
-export default function FatigueLayout({ children }: { children: React.ReactNode }) {
+export default function FatigueLabLayout({ children }: { children: React.ReactNode }) {
   return children;
 }

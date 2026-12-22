@@ -1,45 +1,53 @@
 import { NoisePreview } from "@/components/home/NoisePreview";
 import { SignalFlow } from "@/components/home/SignalFlow";
-import {
-  ArrowDown,
-  ArrowRight,
-  ArrowUpRight,
-  FileSearch,
-  GitBranch,
-  GitFork,
-  SlidersHorizontal,
-} from "lucide-react";
+import rules from "@/data/rules.json";
+import { ArrowRight, ArrowUpRight, Check, FileSearch, GitFork, Minus } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
 const REPOSITORY = "https://github.com/venkatvellapalem/BLUSOC";
-const PLATFORMS = [
-  { name: "Wazuh", logo: "/logos/wazuh.svg" },
+const RULES = Object.values(rules);
+const FILTERS = RULES.filter((rule) => rule.level === 0).length;
+const SOURCES = [
   { name: "Suricata", logo: "/logos/suricata.png" },
+  { name: "Microsoft 365", logo: "/logos/microsoft-365.svg" },
   { name: "CrowdStrike", logo: "/logos/crowdstrike.png" },
-  { name: "n8n", logo: "/logos/n8n.png" },
-  { name: "Laya", logo: "/logos/laya.svg" },
-  { name: "DFIR-IRIS", logo: "/logos/dfir-iris.png" },
+  { name: "Cloudflare", logo: "/logos/cloudflare.svg" },
+  { name: "Barracuda", logo: "/logos/barracuda.svg" },
 ];
-const EXPLORATIONS = [
+const STEPS = [
   {
-    href: "/pipeline",
-    title: "Follow the signal",
-    description:
-      "Send a sample alert through the pipeline. See what gets filtered, enriched, and escalated.",
-    action: "Explore the pipeline",
-    icon: GitFork,
-    className: "exploration-blue",
+    title: "Filter the noise",
+    detail: `${FILTERS} rules drop events that are known to be harmless, such as sensor heartbeats and uptime checks.`,
+    href: `${REPOSITORY}/tree/main/detection-engineering/wazuh/rules`,
+    action: "Read the rules",
   },
   {
-    href: "/workbench",
-    title: "Inside an investigation",
-    description:
-      "Open a sanitized incident and follow its evidence, triage decisions, and response.",
-    action: "Open the walkthrough",
-    icon: FileSearch,
-    className: "exploration-ink",
+    title: "Send what matters",
+    detail: `${RULES.length - FILTERS} rules flag events worth a look. A Python adapter opens the serious ones as alerts in DFIR-IRIS, with the evidence attached.`,
+    href: `${REPOSITORY}/tree/main/integrations`,
+    action: "See the adapter",
   },
+  {
+    title: "Set it up once",
+    detail:
+      "One command installs Wazuh, DFIR-IRIS, and everything between them on a fresh Ubuntu server.",
+    href: `${REPOSITORY}/blob/main/deployment/README.md`,
+    action: "Open the guide",
+  },
+];
+const INCLUDED = [
+  "Wazuh rules, tested on the real engine",
+  "Python adapter from Wazuh to DFIR-IRIS",
+  "Monitor that records alert status changes",
+  "Installer for Ubuntu 22.04 and 24.04",
+  "Incident response playbook",
+];
+const NOT_INCLUDED = [
+  "Wazuh's dashboard and search index",
+  "Collectors for vendor cloud APIs",
+  "Slack, Discord, or email notifications",
+  "Automatic blocking or isolation",
 ];
 
 export default function HomePage() {
@@ -48,166 +56,159 @@ export default function HomePage() {
       <section className="site-container home-hero" aria-labelledby="hero-title">
         <div className="hero-copy">
           <h1 id="hero-title">
-            Cut through
-            <br />
-            the <span>noise.</span>
+            Wazuh alerts, <span>without the noise.</span>
           </h1>
           <p className="hero-description">
-            A clearer view of security operations. Explore how BLUSOC turns scattered alerts into
-            the signals that deserve attention.
+            BLUSOC is an open-source starter kit for small security teams. It filters known noise
+            in Wazuh and opens the alerts that matter in DFIR-IRIS, ready to investigate.
           </p>
           <div className="hero-actions">
             <Link href="/pipeline" className="button-primary">
-              Explore the pipeline <ArrowRight size={18} aria-hidden="true" />
+              See how it works <ArrowRight size={18} aria-hidden="true" />
             </Link>
             <a href={REPOSITORY} target="_blank" rel="noreferrer" className="button-text">
               View on GitHub <ArrowUpRight size={17} aria-hidden="true" />
             </a>
           </div>
-          <div className="hero-note">
-            <GitBranch size={15} aria-hidden="true" />
-            <span>Open source. Real rules. Interactive demos.</span>
-          </div>
+          <p className="hero-note">
+            Free under the MIT license. Rules tested on Wazuh 4.14.10.
+          </p>
         </div>
         <SignalFlow />
-        <a href="#explore" className="hero-scroll">
-          <ArrowDown size={15} aria-hidden="true" />
-          <span>There’s a story behind every signal</span>
-        </a>
       </section>
-      <section className="platform-strip" aria-label="Platforms represented in the showcase">
+
+      <section className="platform-strip" aria-label="Supported log sources">
         <div className="site-container platform-inner">
-          <p>
-            Different tools.
-            <br />
-            <strong>One connected story.</strong>
-          </p>
+          <p>Includes rules for</p>
           <div className="platform-logos">
-            {PLATFORMS.map((platform) => (
-              <div key={platform.name}>
-                <Image
-                  src={platform.logo}
-                  alt=""
-                  width={27}
-                  height={27}
-                  className="platform-logo"
-                />
-                <span>{platform.name}</span>
+            {SOURCES.map((source) => (
+              <div key={source.name}>
+                <Image src={source.logo} alt="" width={27} height={27} className="platform-logo" />
+                <span>{source.name}</span>
               </div>
             ))}
           </div>
         </div>
       </section>
-      <section
-        id="explore"
-        className="site-container explore-section"
-        aria-labelledby="explore-title"
-      >
+
+      <section className="site-container home-section" aria-labelledby="problem-title">
         <div className="section-intro">
-          <h2 id="explore-title">
-            Security operations,
-            <br />
-            <span>made visible.</span>
-          </h2>
+          <h2 id="problem-title">Busy queues hide real attacks.</h2>
           <p>
-            You don’t need to run a security team to understand the journey. Step inside the demos
-            and see how the pieces connect.
+            Security tools raise alerts for heartbeats, health checks, and normal sign-ins. People
+            get tired of closing them, and the one that matters waits its turn.
           </p>
         </div>
-        <div className="exploration-grid">
-          {EXPLORATIONS.map((item) => (
-            <Link href={item.href} key={item.href} className={`exploration-link ${item.className}`}>
-              <div className="exploration-top">
-                <item.icon size={27} strokeWidth={1.5} aria-hidden="true" />
-                <ArrowUpRight size={23} aria-hidden="true" />
-              </div>
-              {item.href === "/pipeline" ? (
-                <div className="mini-flow" aria-hidden="true">
-                  <span>Collect</span>
-                  <i />
-                  <span>Understand</span>
-                  <i />
-                  <span>Respond</span>
-                </div>
-              ) : (
-                <div className="mini-incident" aria-hidden="true">
-                  <span className="incident-dot" />
-                  <span>Threat intelligence match</span>
-                  <span>High</span>
-                </div>
-              )}
-              <h3>{item.title}</h3>
-              <p>{item.description}</p>
-              <span className="exploration-action">
-                {item.action} <ArrowRight size={16} aria-hidden="true" />
-              </span>
-            </Link>
+        <ol className="step-grid">
+          {STEPS.map((step, index) => (
+            <li key={step.title}>
+              <span aria-hidden="true">{index + 1}</span>
+              <h3>{step.title}</h3>
+              <p>{step.detail}</p>
+              <a href={step.href} target="_blank" rel="noreferrer" className="text-link">
+                {step.action}
+              </a>
+            </li>
           ))}
-        </div>
+        </ol>
       </section>
+
       <section className="noise-section" aria-labelledby="noise-title">
         <div className="site-container noise-layout">
           <div>
-            <SlidersHorizontal size={29} strokeWidth={1.5} aria-hidden="true" />
-            <h2 id="noise-title">
-              Fewer distractions.
-              <br />
-              Better decisions.
-            </h2>
+            <h2 id="noise-title">See what a filter does to a queue.</h2>
             <p>
-              What happens when familiar, harmless events stop filling the queue? Switch the filters
-              and see for yourself.
+              Turn the filter off, and the few alerts that matter get lost. The fatigue lab lets you
+              try each rule and read its code.
             </p>
             <Link href="/fatigue-lab" className="button-primary">
-              Try the fatigue lab <ArrowRight size={17} aria-hidden="true" />
+              Open the fatigue lab <ArrowRight size={17} aria-hidden="true" />
             </Link>
           </div>
           <NoisePreview />
         </div>
       </section>
-      <section className="site-container engineering-section" aria-labelledby="engineering-title">
-        <div>
-          <h2 id="engineering-title">Go beyond the demo.</h2>
+
+      <section className="site-container home-section" aria-labelledby="explore-title">
+        <div className="section-intro">
+          <h2 id="explore-title">Try it before you install it.</h2>
           <p>
-            Inspect the detection rules, explore the architecture, or set up your own environment.
-            The engineering is open for you to build on.
+            Both demos show output recorded from Wazuh and the adapter. The events that went in are
+            made up.
           </p>
-          <a className="button-text" href={REPOSITORY} target="_blank" rel="noreferrer">
-            Explore the repository <ArrowUpRight size={18} aria-hidden="true" />
+        </div>
+        <div className="exploration-grid">
+          <Link href="/pipeline" className="exploration-link exploration-blue">
+            <GitFork size={27} strokeWidth={1.5} aria-hidden="true" />
+            <h3>Follow an event</h3>
+            <p>Choose one of five events and see which rule catches it and where it ends up.</p>
+            <span className="exploration-action">
+              See how it works <ArrowRight size={16} aria-hidden="true" />
+            </span>
+          </Link>
+          <Link href="/workbench" className="exploration-link exploration-ink">
+            <FileSearch size={27} strokeWidth={1.5} aria-hidden="true" />
+            <h3>Investigate an alert</h3>
+            <p>Open an alert the way an analyst would, with its evidence and what to check next.</p>
+            <span className="exploration-action">
+              Open the walkthrough <ArrowRight size={16} aria-hidden="true" />
+            </span>
+          </Link>
+        </div>
+      </section>
+
+      <section className="scope-section" aria-labelledby="scope-title">
+        <div className="site-container">
+          <h2 id="scope-title">What you get, and what you don’t.</h2>
+          <div className="scope-grid">
+            <div>
+              <h3>Included</h3>
+              <ul>
+                {INCLUDED.map((item) => (
+                  <li key={item}>
+                    <Check size={18} aria-hidden="true" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="scope-missing">
+              <h3>Not included</h3>
+              <ul>
+                {NOT_INCLUDED.map((item) => (
+                  <li key={item}>
+                    <Minus size={18} aria-hidden="true" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="site-container home-section start-section" aria-labelledby="start-title">
+        <div>
+          <h2 id="start-title">Run it on your own server.</h2>
+          <p>
+            You need a fresh Ubuntu 22.04 or 24.04 server. We suggest 4 CPU cores, 8 GB of memory,
+            and 80 GB of disk to start. The last command shows the plan without changing anything.
+          </p>
+          <a
+            href={`${REPOSITORY}/blob/main/deployment/README.md`}
+            target="_blank"
+            rel="noreferrer"
+            className="button-primary"
+          >
+            Read the setup guide <ArrowUpRight size={17} aria-hidden="true" />
           </a>
         </div>
-        <div className="engineering-links">
-          {[
-            {
-              href: `${REPOSITORY}/tree/main/detection-engineering`,
-              title: "Detection rules",
-              detail: "Wazuh rules and validation scenarios",
-            },
-            {
-              href: `${REPOSITORY}/blob/main/deployment/README.md`,
-              title: "Run it yourself",
-              detail: "Environment setup and server provisioning",
-            },
-            {
-              href: "/tech-stack",
-              title: "Meet the stack",
-              detail: "The tools and their role in the bigger picture",
-            },
-          ].map((item) => (
-            <Link
-              key={item.title}
-              href={item.href}
-              className="engineering-link"
-              {...(item.href.startsWith("https") ? { target: "_blank", rel: "noreferrer" } : {})}
-            >
-              <span>
-                <strong>{item.title}</strong>
-                <span>{item.detail}</span>
-              </span>
-              <ArrowUpRight size={20} aria-hidden="true" />
-            </Link>
-          ))}
-        </div>
+        <pre tabIndex={0} aria-label="Setup commands">
+          {`git clone ${REPOSITORY}.git
+cd BLUSOC
+python3 deployment/config.py init
+bash deployment/deploy.sh --dry-run`}
+        </pre>
       </section>
     </div>
   );

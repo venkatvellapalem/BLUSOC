@@ -18,10 +18,10 @@ export function BeforeAfterToggle({
 }: BeforeAfterToggleProps) {
   const description =
     mode === "raw"
-      ? `The baseline has ${FATIGUE_MODEL.baselineVolume.toLocaleString()} daily alerts. Known noise and threat signals share the same queue.`
+      ? `${FATIGUE_MODEL.baselineVolume.toLocaleString()} alerts arrive each day, and almost all of them are harmless.`
       : mode === "tuned"
-        ? `All four filters leave ${FATIGUE_MODEL.tunedVolume} daily alerts in this model: ${FATIGUE_MODEL.trueSignals} threat signals and four residual benign events.`
-        : "Your selection filters part of the known noise. Toggle rules below to compare their effect on the queue.";
+        ? `${FATIGUE_MODEL.tunedVolume} alerts are left each day: ${FATIGUE_MODEL.trueSignals} worth a look and 4 harmless ones.`
+        : "Some filters are on. Change them below to compare.";
 
   return (
     <section

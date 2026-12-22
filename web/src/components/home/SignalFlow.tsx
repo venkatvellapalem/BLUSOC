@@ -1,33 +1,24 @@
 "use client";
 
-import { ArrowRight, Check, Filter, ShieldCheck } from "lucide-react";
-import Image from "next/image";
+import { Check, Filter } from "lucide-react";
 import { useState, type CSSProperties } from "react";
 
 const SCENARIOS = [
   {
-    id: "threat",
-    label: "A real threat",
-    outcome: "Ready to investigate",
-    detail: "A threat-intelligence match becomes an incident for an analyst.",
+    id: "alert",
+    label: "Blocklisted address",
+    outcome: "Opens an alert in DFIR-IRIS",
+    detail: "Suricata reports a known bad address. Rule 110001 sends it to an analyst.",
     color: "#2463eb",
     icon: Check,
   },
   {
     id: "noise",
-    label: "Everyday noise",
-    outcome: "Filtered at the source",
-    detail: "A familiar heartbeat is suppressed. No ticket. No distraction.",
-    color: "#b87812",
+    label: "Sensor heartbeat",
+    outcome: "Filtered out by Wazuh",
+    detail: "A sensor says it is still running. Rule 100010 drops it, so no one is interrupted.",
+    color: "#9c6513",
     icon: Filter,
-  },
-  {
-    id: "contain",
-    label: "Containment",
-    outcome: "A response takes shape",
-    detail: "A confirmed threat follows the illustrated containment route.",
-    color: "#087c68",
-    icon: ShieldCheck,
   },
 ] as const;
 
@@ -45,8 +36,7 @@ export function SignalFlow() {
           <i />
           <i />
         </span>
-        <span>From alert to action</span>
-        <span className="demo-label">Interactive demo</span>
+        <span>Where does an event go?</span>
       </div>
       <div className="signal-diagram">
         <svg
@@ -54,8 +44,8 @@ export function SignalFlow() {
           role="img"
           aria-label={
             isNoise
-              ? "Telemetry enters Wazuh and known noise is filtered before enrichment."
-              : "Telemetry enters Wazuh, then n8n enrichment and Laya triage before a response."
+              ? "Events reach Wazuh, which filters out known noise."
+              : "Events reach Wazuh. The adapter sends serious alerts to DFIR-IRIS."
           }
         >
           <defs>
@@ -133,8 +123,8 @@ export function SignalFlow() {
           >
             Wazuh
           </text>
-          <text x="241" y="178" fill="#dbe8ff" fontSize="10.5" className="diagram-detail">
-            Find the signal
+          <text x="241" y="178" fill="#dbe8ff" fontSize="12" className="diagram-detail">
+            Applies rules
           </text>
           <path
             d="M260 193 V223 Q260 235 244 235 H175 V253"
@@ -155,14 +145,14 @@ export function SignalFlow() {
             x="410"
             y="243"
             textAnchor="middle"
-            fontSize="11"
+            fontSize="13"
             fill={isNoise ? "#9c6513" : "#64748b"}
           >
-            Known noise
+            Filtered out
           </text>
           <g opacity={isNoise ? 0.42 : 1}>
             <rect x="97" y="254" width="154" height="57" rx="12" fill="white" stroke="#d8e2f1" />
-            <image href="/logos/n8n.png" x="112" y="271" width="23" height="23" />
+            <image href="/hawk.png" x="112" y="271" width="23" height="23" />
             <text
               x="147"
               y="279"
@@ -171,10 +161,10 @@ export function SignalFlow() {
               className="diagram-main"
               fontWeight="700"
             >
-              n8n
+              Adapter
             </text>
-            <text x="147" y="295" fill="#53637a" fontSize="10.5" className="diagram-detail">
-              Add the context
+            <text x="147" y="295" fill="#53637a" fontSize="12" className="diagram-detail">
+              Sets severity
             </text>
             <path d="M251 282 H290" stroke={scenario.color} strokeWidth="2" />
             <path
@@ -183,8 +173,10 @@ export function SignalFlow() {
               strokeWidth="1.5"
               fill="none"
             />
-            <rect x="291" y="254" width="141" height="57" rx="12" fill="white" stroke="#d8e2f1" />
-            <image href="/logos/laya.svg" x="306" y="271" width="23" height="23" />
+            <rect x="291" y="254" width="165" height="57" rx="12" fill="white" stroke="#d8e2f1" />
+            <svg x="306" y="271" width="23" height="23" viewBox="0 20 225 225">
+              <image href="/logos/dfir-iris.png" width="783" height="263" />
+            </svg>
             <text
               x="341"
               y="279"
@@ -193,10 +185,10 @@ export function SignalFlow() {
               className="diagram-main"
               fontWeight="700"
             >
-              Laya
+              DFIR-IRIS
             </text>
-            <text x="341" y="295" fill="#53637a" fontSize="10.5" className="diagram-detail">
-              Triage the alert
+            <text x="341" y="295" fill="#53637a" fontSize="12" className="diagram-detail">
+              Opens the alert
             </text>
           </g>
         </svg>
@@ -213,10 +205,9 @@ export function SignalFlow() {
           <strong>{scenario.outcome}</strong>
           <p>{scenario.detail}</p>
         </div>
-        <ArrowRight size={18} aria-hidden="true" />
       </div>
       <fieldset className="signal-scenarios">
-        <legend>Choose a signal to follow</legend>
+        <legend>Choose an event</legend>
         <div>
           {SCENARIOS.map((item, index) => (
             <button
@@ -230,10 +221,6 @@ export function SignalFlow() {
           ))}
         </div>
       </fieldset>
-      <div className="signal-footnote">
-        <Image src="/brand-mark-sm.png" alt="" width={15} height={13} />
-        <span>Illustrated workflow · Sample signals</span>
-      </div>
     </div>
   );
 }
