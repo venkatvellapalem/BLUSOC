@@ -25,17 +25,17 @@ export function BeforeAfterToggle({
 
   return (
     <section
-      className="rounded-md border border-brand-border bg-brand-surface p-6 sm:p-8"
+      className="rounded-2xl border border-brand-border bg-brand-surface p-6 sm:p-8"
       aria-label="Compare tuning modes"
     >
       <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
         <div>
-          <h2 className="text-lg font-semibold text-brand-text-primary">Compare the queues</h2>
+          <h2 className="text-lg font-bold text-brand-text-primary">Compare the queues</h2>
           <p className="mt-1 text-sm text-brand-text-secondary">
             Start with the baseline, then try the filters.
           </p>
         </div>
-        <div className="inline-grid shrink-0 grid-cols-2 gap-1 rounded-md border border-brand-border bg-brand-muted p-1">
+        <div className="inline-grid shrink-0 grid-cols-2 gap-1 rounded-xl border border-brand-border bg-brand-muted p-1">
           {(
             [
               { id: "raw", label: "Before tuning", icon: Activity },
@@ -47,7 +47,7 @@ export function BeforeAfterToggle({
               type="button"
               aria-pressed={mode === id}
               onClick={() => onSelectMode(id)}
-              className={`inline-flex items-center justify-center gap-2 rounded px-4 py-3 text-xs font-semibold transition-colors sm:text-sm ${mode === id ? "bg-blue-400/20 text-blue-200" : "text-brand-text-secondary hover:bg-white/5"}`}
+              className={`inline-flex items-center justify-center gap-2 rounded-lg px-4 py-3 text-xs font-semibold transition-colors sm:text-sm ${mode === id ? "bg-blue-400/20 text-blue-200 shadow-subtle" : "text-brand-text-secondary hover:bg-white/60"}`}
             >
               <Icon size={15} aria-hidden="true" />
               {label}

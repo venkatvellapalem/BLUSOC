@@ -5,22 +5,18 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 
-const sans = localFont({
-  src: "../fonts/ibm-plex-sans.woff2",
-  weight: "400 600",
-  variable: "--font-sans",
+const plusJakartaSans = localFont({
+  src: "../fonts/plusjakartasans.ttf",
+  weight: "200 800",
+  variable: "--font-jakarta",
+  display: "swap",
 });
-const heading = localFont({
-  src: "../fonts/ibm-plex-sans-condensed-600.woff2",
-  weight: "600",
-  variable: "--font-heading",
-});
-const mono = localFont({
-  src: [
-    { path: "../fonts/ibm-plex-mono-400.woff2", weight: "400" },
-    { path: "../fonts/ibm-plex-mono-600.woff2", weight: "600" },
-  ],
+
+const jetbrainsMono = localFont({
+  src: "../fonts/jetbrainsmono.ttf",
+  weight: "100 800",
   variable: "--font-mono",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -49,7 +45,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${sans.variable} ${heading.variable} ${mono.variable}`}>
+    <html lang="en" className={`${plusJakartaSans.variable} ${jetbrainsMono.variable}`}>
       <body className="min-h-screen bg-brand-canvas font-sans text-brand-text-primary antialiased flex flex-col relative overflow-x-hidden">
         <a href="#main-content" className="skip-link">
           Skip to content

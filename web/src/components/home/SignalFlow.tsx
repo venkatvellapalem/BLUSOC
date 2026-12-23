@@ -30,6 +30,12 @@ export function SignalFlow() {
   return (
     <div className="signal-lab">
       <div className="signal-lab-heading">
+        <span className="signal-symbol" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          <i />
+        </span>
         <span>Where does an event go?</span>
       </div>
       <div className="signal-diagram">
